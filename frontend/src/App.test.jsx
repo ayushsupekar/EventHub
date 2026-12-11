@@ -2,12 +2,12 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import App from './App'
 
-describe('EventHub foundation', () => {
-  it('renders the product identity', () => {
+describe('EventHub application', () => {
+  it('renders authentication entry point', async () => {
     render(<App />)
 
     expect(
-      screen.getByRole('heading', { name: 'Discover. Book. Experience.' }),
+      await screen.findByRole('heading', { name: 'Sign in' }),
     ).toBeInTheDocument()
   })
 })

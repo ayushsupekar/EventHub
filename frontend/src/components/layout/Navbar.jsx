@@ -1,0 +1,29 @@
+import { NavLink } from 'react-router-dom'
+import { CalendarDays, LogOut, Ticket } from 'lucide-react'
+import { useAuth } from '../../hooks/useAuth'
+
+export default function Navbar() {
+  const { user, logout } = useAuth()
+
+  return (
+    <nav className="navbar">
+      <NavLink className="brand" to="/">
+        <span>Event</span>Hub
+      </NavLink>
+      {user && (
+        <div className="nav-links">
+          <NavLink to="/">
+            <CalendarDays size={18} /> Explore
+          </NavLink>
+          <NavLink to="/bookings">
+            <Ticket size={18} /> My Bookings
+          </NavLink>
+          {user.is_staff && <NavLink to="/admin">Admin</NavLink>}
+          <button className="nav-user" type="button" onClick={logout}>
+            <LogOut size={18} /> Logout
+          </button>
+        </div>
+      )}
+    </nav>
+  )
+}

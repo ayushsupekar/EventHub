@@ -1,0 +1,88 @@
+import { useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
+
+export default function LoginPage() {
+  const { login } = useAuth()
+  const navigate = useNavigate()
+  const [credentials, setCredentials] = useState({ username: '', password: '' })
+  const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
+
+  const submit = async (event) => {
+    event.preventDefault()
+    setLoading(true)
+    try {
+      await login(credentials)
+      toast.success('Welcome back')
+      navigate('/')
+    } catch (error) {
+      toast.error(error.response?.data?.error?.message || 'Login failed')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <main className="auth-layout">
+      <section className="auth-art">
+        <p className="brand">
+          <span>Event</span>Hub
+        </p>
+        <h1>Experiences worth remembering.</h1>
+        <p>Discover. Book. Experience.</p>
+      </section>
+      <section className="auth-form-panel">
+        <form className="auth-form" onSubmit={submit}>
+          <p className="eyebrow">Welcome back</p>
+          <h1>Sign in</h1>
+          <label>
+            Username
+            <input
+              value={credentials.username}
+              onChange={(event) =>
+                setCredentials({ ...credentials, username: event.target.value })
+              }
+              required
+            />
+          </label>
+          <label>
+            Password
+            <span className="password-field">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={credentials.password}
+                onChange={(event) =>
+                  setCredentials({
+                    ...credentials,
+                    password: event.target.value,
+                  })
+                }
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label="Toggle password visibility"
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </span>
+          </label>
+          <button
+            className="primary-button full-width"
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? 'Signing in...' : 'Sign In'}
+          </button>
+          <p>
+            New to EventHub? <Link to="/register">Create account</Link>
+          </p>
+        </form>
+      </section>
+    </main>
+  )
+}
