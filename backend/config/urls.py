@@ -19,9 +19,20 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from apps.events.views import (
+    AdminEventListView,
+    EventDetailView,
+    EventListCreateView,
+    EventSearchView,
+)
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/auth/", include("apps.accounts.urls")),
+    path("api/events", EventListCreateView.as_view(), name="event-list-create"),
+    path("api/events/search", EventSearchView.as_view(), name="event-search"),
+    path("api/events/<int:event_id>", EventDetailView.as_view(), name="event-detail"),
+    path("api/admin/events", AdminEventListView.as_view(), name="admin-event-list"),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(
         "api/docs/",

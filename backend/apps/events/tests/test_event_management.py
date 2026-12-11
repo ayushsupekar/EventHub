@@ -1,5 +1,4 @@
 from datetime import timedelta
-from decimal import Decimal
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -70,7 +69,9 @@ def test_admin_can_create_event(api_client):
 
 def test_duplicate_event_code_is_rejected(api_client):
     api_client.force_authenticate(user=create_admin())
-    assert api_client.post(EVENTS_URL, event_payload(), format="json").status_code == 201
+    assert (
+        api_client.post(EVENTS_URL, event_payload(), format="json").status_code == 201
+    )
 
     response = api_client.post(
         EVENTS_URL,
@@ -107,7 +108,10 @@ def test_upcoming_listing_excludes_started_events(api_client):
     api_client.force_authenticate(user=create_admin())
     api_client.post(
         EVENTS_URL,
-        event_payload(event_code="EVT-FUTURE", date_time=(timezone.now() + timedelta(days=5)).isoformat()),
+        event_payload(
+            event_code="EVT-FUTURE",
+            date_time=(timezone.now() + timedelta(days=5)).isoformat(),
+        ),
         format="json",
     )
 

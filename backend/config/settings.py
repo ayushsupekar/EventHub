@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "drf_spectacular",
     "apps.accounts.apps.AccountsConfig",
+    "apps.events.apps.EventsConfig",
 ]
 
 MIDDLEWARE = [
