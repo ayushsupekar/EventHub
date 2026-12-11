@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "apps.accounts.apps.AccountsConfig",
     "apps.events.apps.EventsConfig",
+    "apps.bookings.apps.BookingsConfig",
 ]
 
 MIDDLEWARE = [

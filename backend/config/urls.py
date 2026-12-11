@@ -19,6 +19,12 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from apps.bookings.views import (
+    AddSeatsView,
+    CancelBookingView,
+    EventBookingView,
+    MyBookingsView,
+)
 from apps.events.views import (
     AdminEventListView,
     EventDetailView,
@@ -32,6 +38,20 @@ urlpatterns = [
     path("api/events", EventListCreateView.as_view(), name="event-list-create"),
     path("api/events/search", EventSearchView.as_view(), name="event-search"),
     path("api/events/<int:event_id>", EventDetailView.as_view(), name="event-detail"),
+    path(
+        "api/events/<int:event_id>/book", EventBookingView.as_view(), name="event-book"
+    ),
+    path(
+        "api/events/<int:event_id>/add-seats",
+        AddSeatsView.as_view(),
+        name="event-add-seats",
+    ),
+    path("api/bookings/me", MyBookingsView.as_view(), name="my-bookings"),
+    path(
+        "api/bookings/<int:booking_id>/cancel",
+        CancelBookingView.as_view(),
+        name="booking-cancel",
+    ),
     path("api/admin/events", AdminEventListView.as_view(), name="admin-event-list"),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(

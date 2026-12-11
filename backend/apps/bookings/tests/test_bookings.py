@@ -49,7 +49,9 @@ def create_event(**overrides):
 def test_booking_requires_authentication(api_client):
     event = create_event()
 
-    response = api_client.post(BOOK_URL_TEMPLATE.format(event_id=event.id), {"tickets": 2}, format="json")
+    response = api_client.post(
+        BOOK_URL_TEMPLATE.format(event_id=event.id), {"tickets": 2}, format="json"
+    )
 
     assert response.status_code == 401
 
@@ -176,6 +178,26 @@ def test_booking_owner_only_can_cancel(api_client):
     assert response.status_code == 403
 
 
+def test_cancellation_is_rejected_at_event_start(api_client):
+    event = create_event()
+    api_client.force_authenticate(user=create_user())
+    created = api_client.post(
+        BOOK_URL_TEMPLATE.format(event_id=event.id),
+        {"tickets": 1},
+        format="json",
+    )
+    event.date_time = timezone.now()
+    event.save(update_fields=["date_time"])
+
+    response = api_client.post(
+        CANCEL_URL_TEMPLATE.format(booking_id=created.json()["id"]),
+        {},
+        format="json",
+    )
+
+    assert response.status_code == 409
+
+
 def test_double_cancellation_is_rejected(api_client):
     event = create_event()
     api_client.force_authenticate(user=create_user())
@@ -186,8 +208,12 @@ def test_double_cancellation_is_rejected(api_client):
     )
     booking_id = created.json()["id"]
 
-    first = api_client.post(CANCEL_URL_TEMPLATE.format(booking_id=booking_id), {}, format="json")
-    second = api_client.post(CANCEL_URL_TEMPLATE.format(booking_id=booking_id), {}, format="json")
+    first = api_client.post(
+        CANCEL_URL_TEMPLATE.format(booking_id=booking_id), {}, format="json"
+    )
+    second = api_client.post(
+        CANCEL_URL_TEMPLATE.format(booking_id=booking_id), {}, format="json"
+    )
 
     assert first.status_code == 200
     assert second.status_code == 409
