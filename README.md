@@ -98,8 +98,8 @@ Event codes are unique and normalized to uppercase. Event prices and seat quanti
 
 ## Final Test Evidence
 
-- Backend tests: 70 passed.
-- Backend application coverage: 94%.
+- Backend tests: 73 passed against live PostgreSQL.
+- Backend application coverage: 91%.
 - Frontend: one Vitest test passed.
 - ESLint: passed.
 - Prettier: passed.
@@ -110,7 +110,7 @@ Event codes are unique and normalized to uppercase. Event prices and seat quanti
 - OpenAPI schema served successfully.
 - Login page screenshot: [docs/screenshots/login.png](docs/screenshots/login.png).
 
-Live PostgreSQL concurrency tests remain blocked because PostgreSQL is not installed or running in the current environment. The application configuration is PostgreSQL-based and the test suite uses isolated Django test settings.
+PostgreSQL 19 is verified on `localhost:5432`. Django applies migrations to `eventhub_db`, and the complete test suite runs against `test_eventhub_db`, including real separate-connection concurrency tests.
 
 ## My AI Usage
 
@@ -122,7 +122,7 @@ Live PostgreSQL concurrency tests remain blocked because PostgreSQL is not insta
 
 ## Known Limitations
 
-- Live PostgreSQL installation and real separate-connection concurrency testing require manual environment setup and database credentials.
+- Production database credentials must remain in a local, ignored `.env` file and must not be committed.
 - Frontend automated coverage is currently limited to a foundation authentication test.
 - The mock payment gateway does not process real funds.
 - Screenshots show the actual running login page and may require the local environment to be running for a fresh view.

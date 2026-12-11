@@ -7,17 +7,17 @@
 - Frontend framework: React 19 / Vite 8
 - Python: 3.13.5
 - Node.js: 22.17.1
-- Backend test settings: isolated SQLite test database
+- Backend test settings: live PostgreSQL `test_eventhub_db`
 - Frontend test environment: jsdom
 
 ## Backend Results
 
-- Tests executed: 70
-- Passed: 70
+- Tests executed: 73
+- Passed: 73
 - Failed: 0
 - Skipped: 0
 - Accounts coverage: 98% in the Phase 2 report
-- Combined application coverage in the final run: 94%
+- Combined application coverage in the final run: 91%
 - Ruff: passed
 - Django system check: passed
 - Migration consistency: no changes detected
@@ -37,9 +37,15 @@
 - Login page rendered from `http://localhost:4173/login` and was captured as `docs/screenshots/login.png`.
 - Frontend smoke server and Django development server both started successfully.
 
-## PostgreSQL Limitation
+## PostgreSQL Verification
 
-PostgreSQL is configured as the production database, but no PostgreSQL server or client was available during execution. The test suite used the isolated test database and did not execute real separate-connection PostgreSQL concurrency tests. PostgreSQL-specific concurrency verification remains required before production submission.
+PostgreSQL 19 was running on `localhost:5432` and Django migrated successfully into `eventhub_db`. PostgreSQL catalog verification found 15 public tables, 129 constraints and 57 indexes.
+
+Real separate-connection concurrency tests passed:
+
+- Two concurrent bookings for five seats with requests of four tickets each: exactly one succeeded and remaining seats were one.
+- Two concurrent cancellations: exactly one succeeded and seats restored once.
+- Two concurrent duplicate mock checkouts: one transaction identity was used and available seats were reduced exactly once.
 
 ## Known Residual Risks
 
