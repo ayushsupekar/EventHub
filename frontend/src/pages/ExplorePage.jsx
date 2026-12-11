@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CalendarDays, MapPin, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import Navbar from '../components/layout/Navbar'
 import BookingModal from '../components/layout/BookingModal'
@@ -11,6 +12,8 @@ export default function ExplorePage() {
   const [category, setCategory] = useState('')
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [paymentEnabled, setPaymentEnabled] = useState(false)
+  const navigate = useNavigate()
 
   const loadEvents = useCallback(async () => {
     setLoading(true)
@@ -27,6 +30,13 @@ export default function ExplorePage() {
       setLoading(false)
     }
   }, [query, category])
+
+  useEffect(() => {
+    api
+      .get('/config/payment-mode')
+      .then((response) => setPaymentEnabled(response.data.payment_enabled))
+      .catch(() => setPaymentEnabled(false))
+  }, [])
 
   useEffect(() => {
     const timer = window.setTimeout(() => loadEvents(), 0)
@@ -47,6 +57,11 @@ export default function ExplorePage() {
   )
 
   const confirmBooking = async (tickets) => {
+    if (paymentEnabled) {
+      setSelectedEvent(null)
+      navigate('/checkout', { state: { event: selectedEvent, tickets } })
+      return
+    }
     try {
       await api.post(`/events/${selectedEvent.id}/book`, { tickets })
       toast.success('Booking confirmed')

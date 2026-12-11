@@ -471,3 +471,114 @@
     padding: 0 12px;
   }
 }
+.checkout-layout {
+  min-height: calc(100vh - 72px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.6fr);
+  max-width: 1280px;
+  margin: auto;
+}
+.checkout-methods {
+  padding: 48px 5vw;
+}
+.checkout-summary {
+  padding: 48px 5vw;
+  background: var(--color-dark);
+  color: white;
+}
+.payment-methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+.payment-methods button {
+  min-height: 48px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+}
+.payment-methods button.active {
+  border-color: var(--color-primary);
+  background: var(--color-secondary);
+  color: var(--color-primary);
+}
+.demo-notice {
+  border-left: 4px solid var(--color-primary);
+  background: var(--color-secondary);
+  color: var(--color-text-primary);
+  padding: 12px;
+}
+.simulation-controls {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 20px 0;
+}
+.simulation-controls label {
+  display: flex;
+  gap: 8px;
+}
+.checkout-summary dl {
+  margin-top: 32px;
+}
+.checkout-summary dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.summary-total {
+  font-size: 20px;
+  font-weight: 700;
+}
+.payment-state {
+  max-width: none;
+  border: 0;
+}
+.payment-state svg {
+  color: var(--color-success);
+}
+.payment-state .eyebrow {
+  margin-bottom: 0;
+}
+.state-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 12px;
+}
+.secondary-button {
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
+  padding: 10px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: white;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+.status-success,
+.status-refunded {
+  color: var(--color-success);
+  background: #dcfce7;
+}
+.status-failed {
+  color: var(--color-error);
+  background: var(--color-secondary);
+}
+@media (max-width: 900px) {
+  .checkout-layout {
+    grid-template-columns: 1fr;
+  }
+  .checkout-summary {
+    order: -1;
+  }
+  .payment-methods {
+    grid-template-columns: 1fr;
+  }
+}

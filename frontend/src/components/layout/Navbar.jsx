@@ -18,6 +18,7 @@ export default function Navbar() {
           <NavLink to="/bookings">
             <Ticket size={18} /> My Bookings
           </NavLink>
+          <NavLink to="/payments">Payment History</NavLink>
           {user.is_staff && <NavLink to="/admin">Admin</NavLink>}
           <button className="nav-user" type="button" onClick={logout}>
             <LogOut size={18} /> Logout
