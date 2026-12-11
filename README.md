@@ -96,6 +96,43 @@ Event codes are unique and normalized to uppercase. Event prices and seat quanti
 6. Delete it with `DELETE /api/events/<id>`.
 7. Call `GET /api/admin/events` as an administrator.
 
+## Final Test Evidence
+
+- Backend tests: 70 passed.
+- Backend application coverage: 94%.
+- Frontend: one Vitest test passed.
+- ESLint: passed.
+- Prettier: passed.
+- Frontend production build: passed.
+- Ruff: passed.
+- Django system check: passed.
+- Migration consistency: no changes detected.
+- OpenAPI schema served successfully.
+- Login page screenshot: [docs/screenshots/login.png](docs/screenshots/login.png).
+
+Live PostgreSQL concurrency tests remain blocked because PostgreSQL is not installed or running in the current environment. The application configuration is PostgreSQL-based and the test suite uses isolated Django test settings.
+
+## My AI Usage
+
+- AI tool used: GitHub Copilot.
+- Assistance included project scaffolding, implementation planning, Django and React code generation, test-first test creation, debugging, lint refactoring, documentation and Git commit preparation.
+- Generated code was reviewed through focused test suites, Django checks, Ruff, ESLint, Prettier and Vite builds.
+- A live PostgreSQL server was unavailable, so PostgreSQL-dependent concurrency could not be executed; this limitation is documented rather than represented as passing.
+- The complete exported AI chat history was not available through the local tools. The developer must review and complete this section and add permitted complete chat exports under `prompts/`.
+
+## Known Limitations
+
+- Live PostgreSQL installation and real separate-connection concurrency testing require manual environment setup and database credentials.
+- Frontend automated coverage is currently limited to a foundation authentication test.
+- The mock payment gateway does not process real funds.
+- Screenshots show the actual running login page and may require the local environment to be running for a fresh view.
+
+## Mock Payment
+
+Payment processing is mock-only and disabled by default. Set `PAYMENT_ENABLED=True` to enable checkout. Checkout requires an `Idempotency-Key` header, while `simulation_result` allows `SUCCESS` or `FAILED` in mock mode only.
+
+No real financial credentials or transactions are supported or stored.
+
 ## Verification
 
 ```powershell

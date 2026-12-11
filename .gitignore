@@ -25,4 +25,3 @@ Thumbs.db
 
 # Django
 backend/db.sqlite3
-backend/test-results.xml
