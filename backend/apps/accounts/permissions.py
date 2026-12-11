@@ -1,4 +1,3 @@
 from common.permissions import IsAdminRole
 
-
-__all__ = ['IsAdminRole']
+__all__ = ["IsAdminRole"]
