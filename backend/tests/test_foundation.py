@@ -1,8 +1,10 @@
 from django.conf import settings
 
+from config.settings import DATABASES as base_databases
+
 
 def test_postgresql_is_configured():
-    assert settings.DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql"
+    assert base_databases["default"]["ENGINE"] == "django.db.backends.postgresql"
 
 
 def test_mock_payment_mode_is_disabled_by_default():

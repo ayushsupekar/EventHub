@@ -2,7 +2,6 @@ from datetime import timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
-from django.utils import timezone
 from rest_framework_simplejwt.tokens import RefreshToken
 
 pytestmark = pytest.mark.django_db
@@ -147,6 +146,7 @@ def test_logout_invalidates_refresh_token(api_client):
         password='ExampleStrongPassword123!',
     )
     refresh = RefreshToken.for_user(user)
+    api_client.force_authenticate(user=user)
 
     response = api_client.post(LOGOUT_URL, {'refresh': str(refresh)}, format='json')
 
@@ -165,7 +165,7 @@ def test_expired_refresh_token_is_rejected(api_client):
         password='ExampleStrongPassword123!',
     )
     refresh = RefreshToken.for_user(user)
-    refresh.set_exp(from_time=timezone.now() - timedelta(days=2))
+    refresh.set_exp(lifetime=timedelta(seconds=-1))
 
     response = api_client.post(REFRESH_URL, {'refresh': str(refresh)}, format='json')
 
