@@ -58,6 +58,44 @@ Registration ignores `is_staff` and all privileged fields, so clients cannot reg
 5. Send `POST /api/auth/refresh` with `{"refresh":"<refresh-token>"}` or rely on the login refresh cookie.
 6. Send `POST /api/auth/logout` with the refresh token and access token.
 
+## Phase 3 Event Management API
+
+- `POST /api/events`: Admin-only event creation.
+- `GET /api/events`: Paginated upcoming events.
+- `GET /api/events/search`: Authenticated event search and combined filters.
+- `GET /api/events/:id`: Authenticated event detail.
+- `PUT /api/events/:id`: Admin-only event update.
+- `DELETE /api/events/:id`: Admin-only eligible event deletion.
+- `GET /api/admin/events`: Admin-only past and upcoming event listing.
+
+Create-event and update-event request:
+
+```json
+{
+  "event_code": "EVT-001",
+  "name": "Mumbai Music Fest",
+  "venue": "Mumbai",
+  "category": "concert",
+  "date_time": "2027-01-25T18:00:00+05:30",
+  "ticket_price": "499.00",
+  "seats_available": 100
+}
+```
+
+Search parameters support `name`, `venue`, `category`, `start_date`, `end_date`, `min_price`, `max_price`, `page`, and `page_size`.
+
+Event codes are unique and normalized to uppercase. Event prices and seat quantities use validated non-negative values. Event date-time values must be timezone-aware and in the future. Event deletion uses the protected-history policy: eligible events may be deleted, while events associated with future booking or payment history must return `409`.
+
+### Event Postman testing
+
+1. Login and copy the access token.
+2. Create an event with `POST /api/events` using an admin account and `Authorization: Bearer <access-token>`.
+3. Verify duplicate event codes return `400`.
+4. Call `GET /api/events/search?category=concert&min_price=400&max_price=600`.
+5. Update the event with `PUT /api/events/<id>`.
+6. Delete it with `DELETE /api/events/<id>`.
+7. Call `GET /api/admin/events` as an administrator.
+
 ## Verification
 
 ```powershell
