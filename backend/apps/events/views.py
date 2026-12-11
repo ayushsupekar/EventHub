@@ -16,6 +16,20 @@ from .serializers import EventSerializer
 from .services import create_event, delete_event, update_event
 
 
+def require_admin(request):
+    if IsAdminRole().has_permission(request, None):
+        return None
+    return Response(
+        {
+            "error": {
+                "code": "PERMISSION_DENIED",
+                "message": "Administrator privileges are required.",
+            }
+        },
+        status=status.HTTP_403_FORBIDDEN,
+    )
+
+
 class EventListCreateView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -30,16 +44,9 @@ class EventListCreateView(APIView):
         return Response(EventSerializer(queryset, many=True).data)
 
     def post(self, request):
-        if not IsAdminRole().has_permission(request, self):
-            return Response(
-                {
-                    "error": {
-                        "code": "PERMISSION_DENIED",
-                        "message": "Administrator privileges are required.",
-                    }
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
+        permission_error = require_admin(request)
+        if permission_error:
+            return permission_error
 
         serializer = EventSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -61,16 +68,9 @@ class EventDetailView(APIView):
         return Response(EventSerializer(event).data)
 
     def put(self, request, event_id):
-        if not IsAdminRole().has_permission(request, self):
-            return Response(
-                {
-                    "error": {
-                        "code": "PERMISSION_DENIED",
-                        "message": "Administrator privileges are required.",
-                    }
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
+        permission_error = require_admin(request)
+        if permission_error:
+            return permission_error
 
         event = self.get_object(event_id)
         serializer = EventSerializer(event, data=request.data)
@@ -79,16 +79,9 @@ class EventDetailView(APIView):
         return Response(EventSerializer(event).data)
 
     def delete(self, request, event_id):
-        if not IsAdminRole().has_permission(request, self):
-            return Response(
-                {
-                    "error": {
-                        "code": "PERMISSION_DENIED",
-                        "message": "Administrator privileges are required.",
-                    }
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
+        permission_error = require_admin(request)
+        if permission_error:
+            return permission_error
 
         event = self.get_object(event_id)
         try:
