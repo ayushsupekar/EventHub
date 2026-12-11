@@ -31,6 +31,8 @@ from apps.events.views import (
     EventListCreateView,
     EventSearchView,
 )
+from apps.payments.urls import config_urlpatterns
+from apps.payments.urls import urlpatterns as payment_urlpatterns
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -53,6 +55,8 @@ urlpatterns = [
         name="booking-cancel",
     ),
     path("api/admin/events", AdminEventListView.as_view(), name="admin-event-list"),
+    path("api/payments/", include(payment_urlpatterns)),
+    path("api/config/", include(config_urlpatterns)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(
         "api/docs/",

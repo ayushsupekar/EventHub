@@ -62,6 +62,14 @@ def cancel_booking(*, user, booking_id: int):
     Event.objects.filter(pk=event.pk).update(
         seats_available=F("seats_available") + booking.tickets
     )
+    try:
+        payment = booking.payment
+    except Exception:
+        payment = None
+    if payment and payment.payment_status == "SUCCESS":
+        payment.payment_status = "REFUNDED"
+        payment.refunded_at = timezone.now()
+        payment.save(update_fields=["payment_status", "refunded_at", "updated_at"])
     return booking
 
 

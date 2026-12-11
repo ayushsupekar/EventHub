@@ -1,0 +1,104 @@
+import hashlib
+import json
+from decimal import Decimal
+
+from django.db import transaction
+from django.utils import timezone
+
+from apps.bookings.exceptions import EventUnavailableError, InsufficientSeatsError
+from apps.bookings.models import Booking, BookingStatus
+from apps.events.models import Event
+
+from .exceptions import IdempotencyConflictError
+from .gateways import MockPaymentGateway
+from .models import Payment, PaymentStatus
+
+
+def build_request_fingerprint(*, event_id, tickets, payment_method, simulation_result):
+    payload = {
+        "event_id": event_id,
+        "tickets": tickets,
+        "payment_method": payment_method,
+        "simulation_result": simulation_result,
+    }
+    serialized = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+
+@transaction.atomic
+def checkout(
+    *, user, idempotency_key, event_id, tickets, payment_method, simulation_result
+):
+    fingerprint = build_request_fingerprint(
+        event_id=event_id,
+        tickets=tickets,
+        payment_method=payment_method,
+        simulation_result=simulation_result,
+    )
+
+    existing = (
+        Payment.objects.select_for_update()
+        .filter(
+            user=user,
+            idempotency_key=idempotency_key,
+        )
+        .first()
+    )
+    if existing:
+        if existing.request_fingerprint != fingerprint:
+            raise IdempotencyConflictError()
+        return existing, True
+
+    event = Event.objects.select_for_update().get(pk=event_id)
+    if event.date_time <= timezone.now():
+        raise EventUnavailableError("The event has already started.")
+    if tickets > event.seats_available:
+        raise InsufficientSeatsError(
+            f"Only {event.seats_available} seats are available."
+        )
+
+    amount = (event.ticket_price * Decimal(tickets)).quantize(Decimal("0.01"))
+    gateway = MockPaymentGateway()
+    result = gateway.process(
+        amount=amount,
+        method=payment_method,
+        simulation_result=simulation_result,
+    )
+
+    if result.status == "FAILED":
+        payment = Payment.objects.create(
+            user=user,
+            event=event,
+            transaction_id=result.transaction_id,
+            idempotency_key=idempotency_key,
+            request_fingerprint=fingerprint,
+            amount=amount,
+            currency="INR",
+            payment_method=payment_method,
+            payment_status=PaymentStatus.FAILED,
+        )
+        return payment, False
+
+    booking = Booking.objects.create(
+        user=user,
+        event=event,
+        tickets=tickets,
+        total_price=amount,
+        status=BookingStatus.CONFIRMED,
+    )
+    payment = Payment.objects.create(
+        user=user,
+        event=event,
+        booking=booking,
+        transaction_id=result.transaction_id,
+        idempotency_key=idempotency_key,
+        request_fingerprint=fingerprint,
+        amount=amount,
+        currency="INR",
+        payment_method=payment_method,
+        payment_status=PaymentStatus.SUCCESS,
+    )
+    Event.objects.filter(pk=event.pk).update(
+        seats_available=event.seats_available - tickets
+    )
+    return payment, False

@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "apps.accounts.apps.AccountsConfig",
     "apps.events.apps.EventsConfig",
     "apps.bookings.apps.BookingsConfig",
+    "apps.payments.apps.PaymentsConfig",
 ]
 
 MIDDLEWARE = [
