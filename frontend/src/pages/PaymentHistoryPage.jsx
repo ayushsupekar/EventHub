@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import api from '../services/api'
 import NavbarTwoLevel from '../components/layout/NavbarTwoLevel'
+import BackButton from '../components/common/BackButton'
 import Footer from '../components/layout/Footer'
 
 export default function PaymentHistoryPage() {
@@ -28,6 +29,7 @@ export default function PaymentHistoryPage() {
     <>
       <NavbarTwoLevel />
       <main className="page-content">
+        <BackButton fallbackTo="/" className="page-back-bar-spacer" />
         <h1>Payment History</h1>
         {loading ? (
           <p>Loading...</p>

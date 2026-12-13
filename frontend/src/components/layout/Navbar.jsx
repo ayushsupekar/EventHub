@@ -1,14 +1,15 @@
 import { NavLink } from 'react-router-dom'
 import { CalendarDays, LogOut, Ticket } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
+import BrandLogo from '../common/BrandLogo'
 
 export default function Navbar() {
   const { user, logout } = useAuth()
 
   return (
     <nav className="navbar">
-      <NavLink className="brand" to="/">
-        <span>Event</span>Hub
+      <NavLink className="brand" to="/" aria-label="EventHub">
+        <BrandLogo variant="light" />
       </NavLink>
       {user && (
         <div className="nav-links">

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 import NavbarTwoLevel from '../components/layout/NavbarTwoLevel'
+import BackButton from '../components/common/BackButton'
 import Footer from '../components/layout/Footer'
 import MovieCard from '../components/movies/MovieCard'
 import { INDUSTRIES, LANGUAGES, MOVIES } from '../data/movies'
@@ -34,6 +35,11 @@ export default function MoviesPage() {
         {/* ── Hero ── */}
         <div className="movies-hero">
           <div className="movies-hero-inner">
+            <BackButton
+              fallbackTo="/"
+              variant="dark"
+              className="page-back-bar-spacer"
+            />
             <p className="eyebrow">Now Showing &amp; Coming Soon</p>
             <h1>Movies</h1>
             <div className="movies-search-bar">

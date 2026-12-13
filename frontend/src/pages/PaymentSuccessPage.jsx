@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   CalendarDays,
   CheckCircle2,
   CreditCard,
@@ -7,6 +8,7 @@ import {
   Ticket,
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
+import BrandLogo from '../components/common/BrandLogo'
 
 const CATEGORY_FALLBACKS = {
   movie:
@@ -33,6 +35,9 @@ export default function PaymentSuccessPage() {
   const payment = state?.payment
   const event = state?.event
   const tickets = payment?.booking?.tickets ?? state?.tickets ?? 1
+  const seats = payment?.booking?.seat_numbers?.length
+    ? payment.booking.seat_numbers
+    : state?.selectedSeats || []
   const poster =
     event?.poster_url ||
     event?.banner_url ||
@@ -43,9 +48,12 @@ export default function PaymentSuccessPage() {
     <div className="checkout-page">
       <header className="checkout-header">
         <div className="checkout-header-inner">
-          <span style={{ width: '96px' }} aria-hidden="true" />
+          <Link to="/" className="checkout-back-btn">
+            <ArrowLeft size={16} />
+            <span className="checkout-back-label">Back to Home</span>
+          </Link>
           <span className="checkout-brand">
-            <span>Event</span>Hub
+            <BrandLogo variant="light" />
           </span>
           <span className="checkout-demo-badge">
             <Lock size={13} />
@@ -140,6 +148,7 @@ export default function PaymentSuccessPage() {
                   <p>
                     <Ticket size={14} color="#e50914" />
                     {tickets} ticket{tickets > 1 ? 's' : ''}
+                    {seats.length > 0 && <> · Seats: {seats.join(', ')}</>}
                   </p>
                 </div>
 

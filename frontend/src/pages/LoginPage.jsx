@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Link, useNavigate } from 'react-router-dom'
+import BackButton from '../components/common/BackButton'
+import BrandLogo from '../components/common/BrandLogo'
 import { useAuth } from '../hooks/useAuth'
 
 export default function LoginPage() {
@@ -28,9 +30,10 @@ export default function LoginPage() {
   return (
     <main className="auth-layout">
       <section className="auth-art">
-        <p className="brand">
-          <span>Event</span>Hub
-        </p>
+        <BackButton fallbackTo="/" variant="dark" className="page-back-bar-spacer" />
+        <Link className="brand" to="/" aria-label="EventHub">
+          <BrandLogo variant="dark" />
+        </Link>
         <h1>Experiences worth remembering.</h1>
         <p>Discover. Book. Experience.</p>
       </section>

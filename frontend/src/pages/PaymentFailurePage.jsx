@@ -1,11 +1,13 @@
 import { ArrowLeft, CreditCard, Lock, RotateCcw, XCircle } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import BrandLogo from '../components/common/BrandLogo'
 
 export default function PaymentFailurePage() {
   const state = useLocation().state
   const navigate = useNavigate()
   const event = state?.event
   const tickets = state?.tickets || 1
+  const selectedSeats = state?.selectedSeats || []
   const preferredMethod = state?.payment_method
 
   const retryCheckout = (preserveMethod) => {
@@ -17,6 +19,7 @@ export default function PaymentFailurePage() {
       state: {
         event,
         tickets,
+        selectedSeats,
         preferredMethod: preserveMethod ? preferredMethod : undefined,
       },
     })
@@ -38,7 +41,7 @@ export default function PaymentFailurePage() {
           </button>
 
           <span className="checkout-brand">
-            <span>Event</span>Hub
+            <BrandLogo variant="light" />
           </span>
 
           <span className="checkout-demo-badge">

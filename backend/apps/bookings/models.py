@@ -16,6 +16,7 @@ class Booking(models.Model):
     )
     event = models.ForeignKey(Event, on_delete=models.PROTECT, related_name="bookings")
     tickets = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    seat_numbers = models.JSONField(default=list, blank=True)
     total_price = models.DecimalField(
         max_digits=12,
         decimal_places=2,

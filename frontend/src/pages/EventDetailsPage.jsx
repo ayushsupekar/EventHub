@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import api from '../services/api'
 import NavbarTwoLevel from '../components/layout/NavbarTwoLevel'
 import EventCard from '../components/events/EventCard'
+import BackButton from '../components/common/BackButton'
 import BookingModal from '../components/layout/BookingModal'
 import Footer from '../components/layout/Footer'
 
@@ -65,19 +66,28 @@ export default function EventDetailsPage() {
       .catch(() => setRelated([]))
   }, [event])
 
-  const confirmBooking = async (tickets) => {
+  const confirmBooking = async (tickets, selectedSeats = []) => {
     if (paymentEnabled) {
       setModal(false)
-      navigate('/checkout', { state: { event, tickets } })
+      navigate('/checkout', { state: { event, tickets, selectedSeats } })
       return
     }
     try {
-      await api.post(`/events/${event.id}/book`, { tickets })
+      await api.post(`/events/${event.id}/book`, {
+        tickets,
+        ...(selectedSeats.length === tickets
+          ? { seat_numbers: selectedSeats }
+          : {}),
+      })
       setModal(false)
       toast.success('Booking confirmed')
       navigate('/bookings')
     } catch (error) {
       toast.error(error.response?.data?.error?.message || 'Booking failed')
+      api
+        .get(`/events/${id}`)
+        .then((response) => setEvent(response.data))
+        .catch(() => {})
       setModal(false)
     }
   }
@@ -88,6 +98,7 @@ export default function EventDetailsPage() {
         <NavbarTwoLevel />
         <main className="simple-state">
           <h1>Event unavailable</h1>
+          <BackButton fallbackTo="/events" label="Back to Events" />
         </main>
       </>
     )
@@ -98,6 +109,9 @@ export default function EventDetailsPage() {
     <>
       <NavbarTwoLevel />
       <main className="event-details-page">
+        <div className="event-details-back-wrap">
+          <BackButton fallbackTo="/events" />
+        </div>
         <section
           className={`event-hero-banner category-${event.category}`}
           style={{

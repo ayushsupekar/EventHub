@@ -112,3 +112,39 @@ def test_concurrent_add_seats_preserves_exact_inventory():
     event.refresh_from_db()
     assert all(outcome[0] == "success" for outcome in outcomes)
     assert event.seats_available == 50
+
+
+def test_concurrent_bookings_for_same_seat_cannot_double_book():
+    event = create_event(seats=10)
+    first = create_user("pg-seat-first")
+    second = create_user("pg-seat-second")
+    barrier = Barrier(3)
+
+    def book_seat(user):
+        close_old_connections()
+        barrier.wait()
+        try:
+            booking = create_direct_booking(
+                user=user,
+                event_id=event.id,
+                tickets=1,
+                seat_numbers=["A1"],
+            )
+            return ("success", booking.id)
+        except Exception as exc:
+            return ("failure", exc.__class__.__name__)
+        finally:
+            close_old_connections()
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        futures = [
+            executor.submit(book_seat, first),
+            executor.submit(book_seat, second),
+        ]
+        barrier.wait()
+        outcomes = [future.result(timeout=30) for future in futures]
+
+    event.refresh_from_db()
+    assert sum(outcome[0] == "success" for outcome in outcomes) == 1
+    assert sum(outcome[1] == "BookingConflictError" for outcome in outcomes) == 1
+    assert event.seats_available == 9

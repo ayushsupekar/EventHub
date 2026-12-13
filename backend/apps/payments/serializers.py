@@ -7,6 +7,11 @@ from apps.payments.models import PaymentMethod
 class CheckoutSerializer(serializers.Serializer):
     event_id = serializers.IntegerField(min_value=1)
     tickets = serializers.IntegerField(min_value=1, max_value=MAX_POSITIVE_INT)
+    seat_numbers = serializers.ListField(
+        child=serializers.CharField(max_length=10),
+        required=False,
+        default=list,
+    )
     payment_method = serializers.ChoiceField(choices=PaymentMethod.values)
     simulation_result = serializers.ChoiceField(
         choices=("SUCCESS", "FAILED"), required=False, default="SUCCESS"

@@ -3,6 +3,7 @@ import { Search, Mic } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import NavbarTwoLevel from '../components/layout/NavbarTwoLevel'
+import BackButton from '../components/common/BackButton'
 import Footer from '../components/layout/Footer'
 import { useCity } from '../hooks/useCity'
 
@@ -90,6 +91,11 @@ export default function ComedyPage() {
       <main className="comedy-page">
         <section className="comedy-hero">
           <div className="comedy-hero-inner">
+            <BackButton
+              fallbackTo="/"
+              variant="dark"
+              className="page-back-bar-spacer"
+            />
             <p className="eyebrow">Stand-up Comedy</p>
             <h1>India's Funniest Comedians</h1>
             <p className="comedy-hero-sub">

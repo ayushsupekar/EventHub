@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CalendarDays, Clock, Globe, Ticket } from 'lucide-react'
 import api from '../services/api'
-import NavbarTwoLevel from '../components/layout/NavbarTwoLevel'
+import BackButton from '../components/common/BackButton'
 import Footer from '../components/layout/Footer'
+import NavbarTwoLevel from '../components/layout/NavbarTwoLevel'
 import { MOVIES } from '../data/movies'
 
 const FALLBACK_POSTER = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&q=80'
@@ -31,7 +32,10 @@ export default function MovieDetailPage() {
     return (
       <>
         <NavbarTwoLevel />
-        <main className="simple-state"><h1>Movie not found</h1></main>
+        <main className="simple-state">
+          <h1>Movie not found</h1>
+          <BackButton fallbackTo="/movies" label="Back to Movies" />
+        </main>
       </>
     )
   }
@@ -45,6 +49,9 @@ export default function MovieDetailPage() {
           className="movie-detail-backdrop"
           style={{ backgroundImage: `linear-gradient(90deg,rgba(20,20,20,.95) 40%,rgba(20,20,20,.4)),url(${movie.backdrop || FALLBACK_BACKDROP})` }}
         >
+          <div className="hero-back-wrap">
+            <BackButton fallbackTo="/movies" variant="dark" />
+          </div>
           <div className="movie-detail-backdrop-inner">
             <div className="movie-detail-poster-wrap">
               <img

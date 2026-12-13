@@ -23,6 +23,11 @@ ARTISTS = [
             "EVT-SEED-071",
             "EVT-SEED-072",
             "EVT-SEED-073",
+            "EVT-SEED-116",
+            "EVT-SEED-117",
+            "EVT-SEED-118",
+            "EVT-SEED-119",
+            "EVT-SEED-120",
         ],
     },
     {
@@ -44,6 +49,9 @@ ARTISTS = [
             "EVT-SEED-075",
             "EVT-SEED-076",
             "EVT-SEED-077",
+            "EVT-SEED-121",
+            "EVT-SEED-122",
+            "EVT-SEED-123",
         ],
     },
     {
@@ -61,10 +69,11 @@ ARTISTS = [
         ),
         "event_codes": [
             "EVT-SEED-024",
-            "EVT-SEED-067",
             "EVT-SEED-078",
             "EVT-SEED-079",
             "EVT-SEED-080",
+            "EVT-SEED-124",
+            "EVT-SEED-125",
         ],
     },
     {
@@ -78,7 +87,7 @@ ARTISTS = [
         "biography": (
             "Biswa Kalyan Rath is known for his sharp, intellectual humour and absurdist "
             "observations. Co-creator of the web series Laakhon Mein Ek, his stand-up "
-            "specials like 'Sushi' showcase his unique comedic voice."
+            "specials like 'Biswa Mast Aadmi' showcase his unique comedic voice."
         ),
         "event_codes": [
             "EVT-SEED-023",
@@ -86,6 +95,8 @@ ARTISTS = [
             "EVT-SEED-082",
             "EVT-SEED-083",
             "EVT-SEED-084",
+            "EVT-SEED-126",
+            "EVT-SEED-127",
         ],
     },
     {
@@ -107,6 +118,8 @@ ARTISTS = [
             "EVT-SEED-086",
             "EVT-SEED-087",
             "EVT-SEED-088",
+            "EVT-SEED-128",
+            "EVT-SEED-129",
         ],
     },
     {
@@ -119,7 +132,7 @@ ARTISTS = [
         "banner_image": "https://ellevenmedia.com/wp-content/uploads/2025/09/Rahul-Subramaniam.jpg",
         "biography": (
             "Rahul Subramanian is known for his surreal, absurdist humour and impeccable "
-            "comic timing. His specials 'Kal Main Udega' and 'Explain Karo' have earned "
+            "comic timing. His specials 'Kal Main Udega' and 'Rahul Talks to People' have earned "
             "him a dedicated fanbase across India."
         ),
         "event_codes": [
@@ -128,6 +141,8 @@ ARTISTS = [
             "EVT-SEED-090",
             "EVT-SEED-091",
             "EVT-SEED-092",
+            "EVT-SEED-130",
+            "EVT-SEED-131",
         ],
     },
     {
@@ -149,6 +164,8 @@ ARTISTS = [
             "EVT-SEED-095",
             "EVT-SEED-096",
             "EVT-SEED-097",
+            "EVT-SEED-132",
+            "EVT-SEED-133",
         ],
     },
     {
@@ -170,6 +187,8 @@ ARTISTS = [
             "EVT-SEED-099",
             "EVT-SEED-100",
             "EVT-SEED-101",
+            "EVT-SEED-134",
+            "EVT-SEED-135",
         ],
     },
     {
@@ -181,9 +200,8 @@ ARTISTS = [
         "profile_image": "https://ellevenmedia.com/wp-content/uploads/2025/09/Gaurav-Gupta.jpg",
         "banner_image": "https://ellevenmedia.com/wp-content/uploads/2025/09/Gaurav-Gupta.jpg",
         "biography": (
-            "Gaurav Gupta is known for his philosophical comedy and existential humour. "
-            "His show 'Dopahar' explores the absurdity of modern life with brilliant "
-            "storytelling and unexpected punchlines."
+            "Gaurav Gupta is known for his sharp family comedy, Baniya humour and relatable "
+            "everyday storytelling across India."
         ),
         "event_codes": [
             "EVT-SEED-050",
@@ -191,6 +209,8 @@ ARTISTS = [
             "EVT-SEED-103",
             "EVT-SEED-104",
             "EVT-SEED-105",
+            "EVT-SEED-136",
+            "EVT-SEED-137",
         ],
     },
     {
@@ -212,6 +232,8 @@ ARTISTS = [
             "EVT-SEED-107",
             "EVT-SEED-108",
             "EVT-SEED-109",
+            "EVT-SEED-138",
+            "EVT-SEED-139",
         ],
     },
 ]
@@ -240,15 +262,15 @@ class Command(BaseCommand):
             else:
                 updated += 1
 
-            # Associate events without clearing existing ones
+            matched_events = []
             for code in event_codes:
                 try:
-                    event = Event.objects.get(event_code=code)
-                    artist.events.add(event)
+                    matched_events.append(Event.objects.get(event_code=code))
                 except Event.DoesNotExist:
                     self.stdout.write(
                         self.style.WARNING(f"  Event {code} not found, skipping.")
                     )
+            artist.events.set(matched_events)
 
         self.stdout.write(
             self.style.SUCCESS(

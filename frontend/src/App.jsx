@@ -3,6 +3,7 @@ import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { CityProvider } from './context/CityContext.jsx'
 import { AdminRoute, ProtectedRoute } from './routes/ProtectedRoute'
+import ScrollToTop from './components/layout/ScrollToTop'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import ExplorePage from './pages/ExplorePage'
@@ -28,6 +29,7 @@ export default function App() {
     <AuthProvider>
       <CityProvider>
         <BrowserRouter>
+          <ScrollToTop />
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />

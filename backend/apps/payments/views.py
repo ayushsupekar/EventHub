@@ -67,6 +67,7 @@ class CheckoutView(APIView):
                 "booking": {
                     "id": booking.id,
                     "tickets": booking.tickets,
+                    "seat_numbers": booking.seat_numbers,
                     "status": booking.status,
                 },
             },

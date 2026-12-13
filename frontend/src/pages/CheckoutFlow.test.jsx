@@ -36,6 +36,7 @@ function renderCheckoutFlow(
       <Routes>
         <Route path="/" element={<div>Home Page</div>} />
         <Route path="/events" element={<div>Events Page</div>} />
+        <Route path="/events/:id" element={<div>Event Details Page</div>} />
         <Route path="/bookings" element={<div>My Bookings Page</div>} />
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/payment/success" element={<PaymentSuccessPage />} />
@@ -229,6 +230,129 @@ describe('Checkout flow', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: /pay ₹998/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('navigates back to event details cleanly without submitting payment', async () => {
+    const user = userEvent.setup()
+    renderCheckoutFlow()
+
+    await user.click(screen.getByRole('button', { name: /back to event/i }))
+    expect(await screen.findByText('Event Details Page')).toBeInTheDocument()
+    expect(api.post).not.toHaveBeenCalled()
+  })
+
+  it('redirects safely to home if checkout state is missing after direct load or reload', async () => {
+    renderCheckoutFlow({ pathname: '/checkout' })
+    expect(await screen.findByText('Home Page')).toBeInTheDocument()
+  })
+
+  it('preserves selected seats across failure retry and uses a new idempotency key', async () => {
+    const user = userEvent.setup()
+    api.post
+      .mockRejectedValueOnce({
+        response: {
+          data: {
+            error: {
+              code: 'PAYMENT_FAILED',
+              message: 'Mock payment failed; no booking was created.',
+            },
+          },
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          transaction_id: 'tx-retry-9999',
+          payment_status: 'SUCCESS',
+          payment_method: 'UPI',
+          amount: '998.00',
+          currency: 'INR',
+          booking: {
+            id: 88,
+            tickets: 2,
+            seat_numbers: ['A1', 'A2'],
+            status: 'CONFIRMED',
+          },
+        },
+      })
+
+    renderCheckoutFlow({
+      pathname: '/checkout',
+      state: { event: sampleEvent, tickets: 2, selectedSeats: ['A1', 'A2'] },
+    })
+
+    expect(screen.getByText(/Seats: A1, A2/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /pay ₹998/i }))
+    expect(
+      await screen.findByRole('heading', { name: 'Payment Unsuccessful' }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /try again/i }))
+    expect(await screen.findByText(/Seats: A1, A2/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /pay ₹998/i }))
+    expect(
+      await screen.findByRole('heading', { name: 'Booking Confirmed' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Seats: A1, A2/)).toBeInTheDocument()
+
+    const firstKey = api.post.mock.calls[0][2].headers['Idempotency-Key']
+    const secondKey = api.post.mock.calls[1][2].headers['Idempotency-Key']
+    expect(firstKey).toBeTruthy()
+    expect(secondKey).toBeTruthy()
+    expect(secondKey).not.toBe(firstKey)
+    expect(api.post.mock.calls[1][1].seat_numbers).toEqual(['A1', 'A2'])
+  })
+
+  it.each([
+    { label: /credit card/i, method: 'CREDIT_CARD' },
+    { label: /debit card/i, method: 'DEBIT_CARD' },
+    { label: /net banking/i, method: 'NET_BANKING' },
+    { label: /wallets/i, method: 'WALLET' },
+  ])(
+    'submits $method payment method and navigates to Booking Confirmed on success',
+    async ({ label, method }) => {
+      const user = userEvent.setup()
+      api.post.mockResolvedValueOnce({
+        data: {
+          transaction_id: `tx-${method}`,
+          payment_status: 'SUCCESS',
+          payment_method: method,
+          amount: '998.00',
+          currency: 'INR',
+          booking: { id: 91, tickets: 2, status: 'CONFIRMED' },
+        },
+      })
+
+      renderCheckoutFlow()
+
+      await user.click(screen.getByRole('button', { name: label }))
+      await user.click(screen.getByRole('button', { name: /pay ₹998/i }))
+
+      expect(
+        await screen.findByRole('heading', { name: 'Booking Confirmed' }),
+      ).toBeInTheDocument()
+      expect(screen.getByText(`tx-${method}`)).toBeInTheDocument()
+      expect(api.post.mock.calls[0][1].payment_method).toBe(method)
+      expect(api.post.mock.calls[0][1].simulation_result).toBe('SUCCESS')
+    },
+  )
+
+  it('shows server connectivity error message when request fails without a response', async () => {
+    const user = userEvent.setup()
+    api.post.mockRejectedValueOnce(new Error('Network Error'))
+
+    renderCheckoutFlow()
+
+    await user.click(screen.getByRole('button', { name: /pay ₹998/i }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Payment Unsuccessful' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Unable to reach the payment server. Please try again.',
+      ),
     ).toBeInTheDocument()
   })
 })

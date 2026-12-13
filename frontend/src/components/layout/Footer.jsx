@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
+import BrandLogo from '../common/BrandLogo'
 
 export default function Footer() {
   return (
     <footer className="eventhub-footer">
       <div>
-        <Link className="brand footer-brand" to="/">
-          <span>Event</span>Hub
+        <Link className="brand footer-brand" to="/" aria-label="EventHub">
+          <BrandLogo variant="dark" />
         </Link>
         <p className="footer-tagline">
           Discover and book unforgettable live experiences.

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { MapPin, RotateCcw, SearchX } from 'lucide-react'
+import { MapPin, RotateCcw, Search, SearchX } from 'lucide-react'
 import api from '../services/api'
 import { useCity } from '../hooks/useCity'
 import NavbarTwoLevel from '../components/layout/NavbarTwoLevel'
+import BackButton from '../components/common/BackButton'
 import EventCard from '../components/events/EventCard'
+import Footer from '../components/layout/Footer'
 
 const CATEGORY_LABELS = {
   concert: 'Music & Concerts',
@@ -138,15 +140,28 @@ export default function AllEventsPage() {
   return (
     <>
       <NavbarTwoLevel />
-      <main className="all-events-page">
-        <header className="listing-header">
-          <div>
+      <main className="events-catalog-page">
+        <section className="movies-hero">
+          <div className="movies-hero-inner">
+            <BackButton
+              fallbackTo="/"
+              variant="dark"
+              className="page-back-bar-spacer"
+            />
             <p className="eyebrow">{city || 'All Cities'}</p>
             <h1>{categoryLabel || 'Discover Events'}</h1>
+            <div className="movies-search-bar">
+              <Search size={18} />
+              <input
+                value={filters.search}
+                onChange={update('search')}
+                placeholder={`Search ${(categoryLabel || 'events').toLowerCase()}…`}
+              />
+            </div>
           </div>
-          <p>{count} events found</p>
-        </header>
-        <section className="event-layout">
+        </section>
+        <div className="all-events-page">
+          <section className="event-layout">
           <aside className="event-filters">
             <div className="filter-heading">
               <h2>Filters</h2>
@@ -224,7 +239,9 @@ export default function AllEventsPage() {
             )}
           </section>
         </section>
+        </div>
       </main>
+      <Footer />
     </>
   )
 }

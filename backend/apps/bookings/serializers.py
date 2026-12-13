@@ -15,6 +15,11 @@ def validate_whole_number(raw_value, *, field_name: str, label: str):
 
 class TicketQuantitySerializer(serializers.Serializer):
     tickets = serializers.IntegerField(min_value=1, max_value=MAX_POSITIVE_INT)
+    seat_numbers = serializers.ListField(
+        child=serializers.CharField(max_length=10),
+        required=False,
+        default=list,
+    )
 
     def validate(self, attrs):
         validate_whole_number(
@@ -68,6 +73,7 @@ class BookingSerializer(serializers.ModelSerializer):
             "event_poster_url",
             "payment_status",
             "tickets",
+            "seat_numbers",
             "total_price",
             "booked_at",
             "status",

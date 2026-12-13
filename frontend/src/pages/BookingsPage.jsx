@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import api from '../services/api'
 import NavbarTwoLevel from '../components/layout/NavbarTwoLevel'
 import Footer from '../components/layout/Footer'
+import BackButton from '../components/common/BackButton'
 import ConfirmDialog from '../components/layout/ConfirmDialog'
 
 export default function BookingsPage() {
@@ -53,6 +54,7 @@ export default function BookingsPage() {
         }}
       >
         <div style={{ marginBottom: '28px' }}>
+          <BackButton fallbackTo="/" className="page-back-bar-spacer" />
           <p className="eyebrow">Your account</p>
           <h1 style={{ margin: '4px 0 0', fontSize: '28px', fontWeight: 800 }}>
             My Bookings
@@ -150,7 +152,11 @@ export default function BookingsPage() {
                       }}
                     >
                       <Ticket size={13} />
-                      {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''} ·{' '}
+                      {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''}
+                      {booking.seat_numbers?.length > 0 && (
+                        <> ({booking.seat_numbers.join(', ')})</>
+                      )}{' '}
+                      ·{' '}
                       <strong style={{ color: 'var(--color-text-primary)' }}>
                         ₹{booking.total_price}
                       </strong>
@@ -163,6 +169,13 @@ export default function BookingsPage() {
                   >
                     {booking.status}
                   </span>
+                  {booking.payment_status && (
+                    <span
+                      className={`status status-${booking.payment_status.toLowerCase()}`}
+                    >
+                      {booking.payment_status}
+                    </span>
+                  )}
                   {booking.status === 'CONFIRMED' &&
                     (!booking.event_date_time ||
                       new Date(booking.event_date_time) > new Date()) && (

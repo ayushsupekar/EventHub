@@ -34,6 +34,7 @@ class ArtistDetailSerializer(serializers.ModelSerializer):
 
 class EventSerializer(serializers.ModelSerializer):
     event_code = serializers.CharField(max_length=50)
+    booked_seats = serializers.SerializerMethodField()
     ticket_price = serializers.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -56,10 +57,20 @@ class EventSerializer(serializers.ModelSerializer):
             "date_time",
             "ticket_price",
             "seats_available",
+            "booked_seats",
             "created_at",
             "updated_at",
         )
-        read_only_fields = ("id", "created_at", "updated_at")
+        read_only_fields = ("id", "booked_seats", "created_at", "updated_at")
+
+    def get_booked_seats(self, obj):
+        booked = set()
+        for seats in obj.bookings.filter(status="CONFIRMED").values_list(
+            "seat_numbers", flat=True
+        ):
+            if seats:
+                booked.update(seats)
+        return sorted(booked)
 
     def validate_event_code(self, value):
         code = value.strip().upper()

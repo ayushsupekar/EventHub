@@ -3,6 +3,7 @@ import toast from 'react-hot-toast'
 import api from '../services/api'
 import NavbarTwoLevel from '../components/layout/NavbarTwoLevel'
 import AddSeatsModal from '../components/layout/AddSeatsModal'
+import BackButton from '../components/common/BackButton'
 import ConfirmDialog from '../components/layout/ConfirmDialog'
 
 const emptyEvent = {
@@ -111,6 +112,7 @@ export default function AdminPage() {
           <p>Events</p>
         </aside>
         <section className="admin-content">
+          <BackButton fallbackTo="/" className="page-back-bar-spacer" />
           <h1>Event Management</h1>
           {stats && (
             <div className="admin-stat-grid">

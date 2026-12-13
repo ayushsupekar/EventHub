@@ -370,3 +370,78 @@ def test_add_seats_rejects_overflow_without_changing_seats(api_client):
 
     with pytest.raises(ValidationError):
         add_event_seats(event_id=event.id, seats=0)
+
+
+def test_booking_with_seat_numbers_tracks_and_releases_on_cancel(api_client):
+    first_user = create_user("seat-user-1")
+    second_user = create_user("seat-user-2")
+    event = create_event(seats_available=10)
+
+    detail_before = api_client.get(f"/api/events/{event.id}")
+    assert detail_before.status_code == 200
+    assert detail_before.json()["booked_seats"] == []
+
+    api_client.force_authenticate(user=first_user)
+    booked = api_client.post(
+        BOOK_URL_TEMPLATE.format(event_id=event.id),
+        {"tickets": 2, "seat_numbers": ["a1", "a2"]},
+        format="json",
+    )
+    assert booked.status_code == 201
+    assert booked.json()["seat_numbers"] == ["A1", "A2"]
+
+    detail_after = api_client.get(f"/api/events/{event.id}")
+    assert detail_after.json()["booked_seats"] == ["A1", "A2"]
+
+    api_client.force_authenticate(user=second_user)
+    conflict = api_client.post(
+        BOOK_URL_TEMPLATE.format(event_id=event.id),
+        {"tickets": 2, "seat_numbers": ["A2", "A3"]},
+        format="json",
+    )
+    assert conflict.status_code == 409
+    assert "A2" in conflict.json()["error"]["message"]
+    event.refresh_from_db()
+    assert event.seats_available == 8
+
+    api_client.force_authenticate(user=first_user)
+    cancelled = api_client.post(
+        CANCEL_URL_TEMPLATE.format(booking_id=booked.json()["id"]),
+        {},
+        format="json",
+    )
+    assert cancelled.status_code == 200
+
+    detail_freed = api_client.get(f"/api/events/{event.id}")
+    assert detail_freed.json()["booked_seats"] == []
+
+    api_client.force_authenticate(user=second_user)
+    rebooked = api_client.post(
+        BOOK_URL_TEMPLATE.format(event_id=event.id),
+        {"tickets": 2, "seat_numbers": ["A1", "A2"]},
+        format="json",
+    )
+    assert rebooked.status_code == 201
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"tickets": 2, "seat_numbers": ["A1"]},
+        {"tickets": 2, "seat_numbers": ["A1", "A1"]},
+        {"tickets": 1, "seat_numbers": ["INVALID!"]},
+    ],
+)
+def test_booking_rejects_invalid_seat_numbers(api_client, payload):
+    event = create_event(seats_available=10)
+    api_client.force_authenticate(user=create_user("seat-invalid"))
+
+    response = api_client.post(
+        BOOK_URL_TEMPLATE.format(event_id=event.id),
+        payload,
+        format="json",
+    )
+
+    assert response.status_code == 400
+    event.refresh_from_db()
+    assert event.seats_available == 10

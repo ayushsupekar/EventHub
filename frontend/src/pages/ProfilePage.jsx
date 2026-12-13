@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
 import api from '../services/api'
+import BackButton from '../components/common/BackButton'
 import NavbarTwoLevel from '../components/layout/NavbarTwoLevel'
 
 export default function ProfilePage() {
@@ -65,6 +66,7 @@ export default function ProfilePage() {
     <>
       <NavbarTwoLevel />
       <main className="profile-page">
+        <BackButton fallbackTo="/" className="page-back-bar-spacer" />
         <section className="profile-header">
           <div className="profile-avatar">{initials}</div>
           <div>

@@ -39,6 +39,7 @@ class EventBookingView(APIView):
                 user=request.user,
                 event_id=event_id,
                 tickets=serializer.validated_data["tickets"],
+                seat_numbers=serializer.validated_data.get("seat_numbers", []),
             )
         except Event.DoesNotExist as exc:
             raise NotFound("Event not found.") from exc

@@ -20,6 +20,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import BrandLogo from '../components/common/BrandLogo'
 import api from '../services/api'
 
 const CATEGORY_FALLBACKS = {
@@ -163,6 +164,7 @@ export default function CheckoutPage() {
   const navigate = useNavigate()
   const event = location.state?.event
   const tickets = location.state?.tickets || 1
+  const selectedSeats = location.state?.selectedSeats || []
   const initialMethod = location.state?.preferredMethod || 'UPI'
 
   const [method, setMethod] = useState(initialMethod)
@@ -187,10 +189,6 @@ export default function CheckoutPage() {
   const total = subtotal
 
   const handleBack = () => {
-    if (window.history.length > 1) {
-      navigate(-1)
-      return
-    }
     navigate(`/events/${event.id}`)
   }
 
@@ -206,23 +204,28 @@ export default function CheckoutPage() {
         {
           event_id: event.id,
           tickets,
+          ...(selectedSeats.length === tickets && selectedSeats.length > 0
+            ? { seat_numbers: selectedSeats }
+            : {}),
           payment_method: method,
           simulation_result: simulation,
         },
         { headers: { 'Idempotency-Key': idempotencyKey } },
       )
       navigate('/payment/success', {
-        state: { payment: response.data, event, tickets },
+        state: { payment: response.data, event, tickets, selectedSeats },
       })
     } catch (error) {
-      const message =
-        error.response?.data?.error?.message || 'Mock payment failed.'
+      const message = error.response
+        ? error.response.data?.error?.message || 'Mock payment failed.'
+        : 'Unable to reach the payment server. Please try again.'
       toast.error(message)
       navigate('/payment/failure', {
         state: {
           message,
           event,
           tickets,
+          selectedSeats,
           payment_method: method,
         },
       })
@@ -252,7 +255,7 @@ export default function CheckoutPage() {
           </button>
 
           <span className="checkout-brand">
-            <span>Event</span>Hub
+            <BrandLogo variant="light" />
           </span>
 
           <span className="checkout-demo-badge">
@@ -691,6 +694,9 @@ export default function CheckoutPage() {
                 <p>
                   <Ticket size={14} color="#e50914" />
                   {tickets} ticket{tickets > 1 ? 's' : ''}
+                  {selectedSeats.length > 0 && (
+                    <> · Seats: {selectedSeats.join(', ')}</>
+                  )}
                 </p>
               </div>
 
