@@ -220,3 +220,41 @@ def test_payment_mode_configuration_is_public(api_client):
     assert response.status_code == 200
     assert response.json()["payment_enabled"] is False
     assert response.json()["payment_provider"] == "mock"
+
+
+@override_settings(PAYMENT_ENABLED=True)
+def test_checkout_rejects_past_event_without_changing_seats(api_client):
+    event = create_event(
+        date_time=timezone.now() - timedelta(minutes=5),
+        seats_available=10,
+    )
+    api_client.force_authenticate(user=create_user())
+
+    response = api_client.post(
+        CHECKOUT_URL,
+        checkout_payload(event),
+        format="json",
+        HTTP_IDEMPOTENCY_KEY="idem-past-event",
+    )
+
+    assert response.status_code == 409
+    event.refresh_from_db()
+    assert event.seats_available == 10
+
+
+@override_settings(PAYMENT_ENABLED=True)
+@pytest.mark.parametrize("tickets", [0, -1, 1.5, True, "2", None])
+def test_checkout_rejects_invalid_ticket_quantity(api_client, tickets):
+    event = create_event(seats_available=10)
+    api_client.force_authenticate(user=create_user())
+
+    response = api_client.post(
+        CHECKOUT_URL,
+        checkout_payload(event, tickets=tickets),
+        format="json",
+        HTTP_IDEMPOTENCY_KEY=f"idem-invalid-{tickets}",
+    )
+
+    assert response.status_code == 400
+    event.refresh_from_db()
+    assert event.seats_available == 10

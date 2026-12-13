@@ -35,7 +35,7 @@ class Payment(models.Model):
     idempotency_key = models.CharField(max_length=255)
     request_fingerprint = models.CharField(max_length=64)
     amount = models.DecimalField(
-        max_digits=10, decimal_places=2, validators=[MinValueValidator(0)]
+        max_digits=12, decimal_places=2, validators=[MinValueValidator(0)]
     )
     currency = models.CharField(max_length=3, default="INR")
     payment_method = models.CharField(max_length=20, choices=PaymentMethod.choices)

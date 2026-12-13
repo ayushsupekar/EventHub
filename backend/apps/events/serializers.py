@@ -33,6 +33,7 @@ class ArtistDetailSerializer(serializers.ModelSerializer):
 
 
 class EventSerializer(serializers.ModelSerializer):
+    event_code = serializers.CharField(max_length=50)
     ticket_price = serializers.DecimalField(
         max_digits=10,
         decimal_places=2,

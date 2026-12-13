@@ -7,7 +7,11 @@ from django.contrib.auth import get_user_model
 from django.db import close_old_connections
 from django.utils import timezone
 
-from apps.bookings.services import cancel_booking, create_direct_booking
+from apps.bookings.services import (
+    add_event_seats,
+    cancel_booking,
+    create_direct_booking,
+)
 from apps.events.models import Event
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -85,3 +89,26 @@ def test_concurrent_cancellation_does_not_restore_seats_twice():
     event.refresh_from_db()
     assert sum(outcome[0] == "success" for outcome in outcomes) == 1
     assert event.seats_available == 5
+
+
+def test_concurrent_add_seats_preserves_exact_inventory():
+    event = create_event(seats=10)
+    barrier = Barrier(3)
+
+    def restock(seats):
+        close_old_connections()
+        barrier.wait()
+        try:
+            updated = add_event_seats(event_id=event.id, seats=seats)
+            return ("success", updated.seats_available)
+        finally:
+            close_old_connections()
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        futures = [executor.submit(restock, 15), executor.submit(restock, 25)]
+        barrier.wait()
+        outcomes = [future.result(timeout=30) for future in futures]
+
+    event.refresh_from_db()
+    assert all(outcome[0] == "success" for outcome in outcomes)
+    assert event.seats_available == 50

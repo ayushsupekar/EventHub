@@ -1,8 +1,10 @@
 from decimal import Decimal
 
+from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.events.models import Event
 
@@ -13,9 +15,29 @@ from .exceptions import (
 )
 from .models import Booking, BookingStatus
 
+MAX_POSITIVE_INT = 2_147_483_647
+
+
+def validate_positive_whole_number(value: int, *, field_name: str, label: str):
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValidationError(
+            {field_name: f"{label} must be a whole number of at least 1."}
+        )
+    if value > MAX_POSITIVE_INT:
+        raise ValidationError(
+            {field_name: f"{label} cannot exceed {MAX_POSITIVE_INT}."}
+        )
+
+
+def validate_ticket_quantity(tickets: int):
+    validate_positive_whole_number(
+        tickets, field_name="tickets", label="Ticket quantity"
+    )
+
 
 @transaction.atomic
 def create_direct_booking(*, user, event_id: int, tickets: int):
+    validate_ticket_quantity(tickets)
     event = Event.objects.select_for_update().get(pk=event_id)
 
     if event.date_time <= timezone.now():
@@ -45,8 +67,6 @@ def cancel_booking(*, user, booking_id: int):
         Booking.objects.select_for_update().select_related("event").get(pk=booking_id)
     )
     if booking.user_id != user.id:
-        from rest_framework.exceptions import PermissionDenied
-
         raise PermissionDenied("You do not own this booking.")
     if booking.status == BookingStatus.CANCELLED:
         raise BookingConflictError("The booking is already cancelled.")
@@ -64,7 +84,7 @@ def cancel_booking(*, user, booking_id: int):
     )
     try:
         payment = booking.payment
-    except Exception:
+    except ObjectDoesNotExist:
         payment = None
     if payment and payment.payment_status == "SUCCESS":
         payment.payment_status = "REFUNDED"
@@ -75,7 +95,12 @@ def cancel_booking(*, user, booking_id: int):
 
 @transaction.atomic
 def add_event_seats(*, event_id: int, seats: int):
+    validate_positive_whole_number(seats, field_name="seats", label="Seat quantity")
     event = Event.objects.select_for_update().get(pk=event_id)
+    if event.seats_available + seats > MAX_POSITIVE_INT:
+        raise ValidationError(
+            {"seats": f"Total seats available cannot exceed {MAX_POSITIVE_INT}."}
+        )
     Event.objects.filter(pk=event.pk).update(
         seats_available=F("seats_available") + seats
     )

@@ -73,13 +73,18 @@ def test_duplicate_event_code_is_rejected(api_client):
         api_client.post(EVENTS_URL, event_payload(), format="json").status_code == 201
     )
 
-    response = api_client.post(
-        EVENTS_URL,
-        event_payload(name="Another Event"),
-        format="json",
-    )
+    for duplicate_code in ("EVT-001", "evt-001", " evt-001 "):
+        response = api_client.post(
+            EVENTS_URL,
+            event_payload(event_code=duplicate_code, name="Another Event"),
+            format="json",
+        )
 
-    assert response.status_code == 400
+        assert response.status_code == 400
+        assert (
+            response.json()["error"]["message"]
+            == "An event with this code already exists."
+        )
 
 
 @pytest.mark.parametrize(
@@ -155,12 +160,43 @@ def test_update_rejects_duplicate_event_code(api_client):
 
     response = api_client.put(
         f"{EVENTS_URL}/{second.json()['id']}",
-        event_payload(event_code="EVT-001", name="Second Event"),
+        event_payload(event_code="evt-001", name="Second Event"),
         format="json",
     )
 
     assert first.status_code == 201
     assert response.status_code == 400
+    assert (
+        response.json()["error"]["message"]
+        == "An event with this code already exists."
+    )
+
+
+def test_event_model_prevents_case_insensitive_duplicate_code():
+    from django.db import IntegrityError
+
+    from apps.events.models import Event
+
+    Event.objects.create(
+        event_code="evt-orm-001",
+        name="ORM First",
+        venue="Mumbai",
+        category="concert",
+        date_time=timezone.now() + timedelta(days=10),
+        ticket_price="100.00",
+        seats_available=10,
+    )
+
+    with pytest.raises(IntegrityError):
+        Event.objects.create(
+            event_code="EVT-ORM-001",
+            name="ORM Second",
+            venue="Mumbai",
+            category="concert",
+            date_time=timezone.now() + timedelta(days=10),
+            ticket_price="100.00",
+            seats_available=10,
+        )
 
 
 def test_regular_user_cannot_update_event(api_client):

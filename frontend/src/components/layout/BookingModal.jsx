@@ -1,17 +1,23 @@
 import { useState } from 'react'
 import { Minus, Plus, X } from 'lucide-react'
 
-export default function BookingModal({ event, onClose, onConfirm }) {
+function BookingModalContent({ event, onClose, onConfirm }) {
   const [tickets, setTickets] = useState(1)
   const [submitting, setSubmitting] = useState(false)
-
-  if (!event) return null
 
   const increment = () =>
     setTickets((value) => Math.min(value + 1, event.seats_available))
   const decrement = () => setTickets((value) => Math.max(1, value - 1))
 
   const confirm = async () => {
+    if (
+      !Number.isInteger(tickets) ||
+      tickets < 1 ||
+      tickets > event.seats_available ||
+      new Date(event.date_time) <= new Date()
+    ) {
+      return
+    }
     setSubmitting(true)
     await onConfirm(tickets)
     setSubmitting(false)
@@ -23,7 +29,7 @@ export default function BookingModal({ event, onClose, onConfirm }) {
         className="modal"
         role="dialog"
         aria-modal="true"
-        onMouseDown={(event) => event.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
       >
         <button
           className="icon-button modal-close"
@@ -64,5 +70,17 @@ export default function BookingModal({ event, onClose, onConfirm }) {
         </button>
       </section>
     </div>
+  )
+}
+
+export default function BookingModal({ event, onClose, onConfirm }) {
+  if (!event) return null
+  return (
+    <BookingModalContent
+      key={event.id}
+      event={event}
+      onClose={onClose}
+      onConfirm={onConfirm}
+    />
   )
 }

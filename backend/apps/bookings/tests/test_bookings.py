@@ -58,7 +58,7 @@ def test_booking_requires_authentication(api_client):
 
 @pytest.mark.parametrize("tickets", [0, -1, 1.5, True, "2", None])
 def test_booking_rejects_invalid_ticket_quantity(api_client, tickets):
-    event = create_event()
+    event = create_event(seats_available=10)
     api_client.force_authenticate(user=create_user())
 
     response = api_client.post(
@@ -68,6 +68,8 @@ def test_booking_rejects_invalid_ticket_quantity(api_client, tickets):
     )
 
     assert response.status_code == 400
+    event.refresh_from_db()
+    assert event.seats_available == 10
 
 
 def test_successful_booking_calculates_total_and_deducts_inventory(api_client):
@@ -105,7 +107,7 @@ def test_booking_rejects_insufficient_seats(api_client):
 
 
 def test_booking_rejects_started_event(api_client):
-    event = create_event(date_time=timezone.now())
+    event = create_event(date_time=timezone.now() - timedelta(minutes=5))
     api_client.force_authenticate(user=create_user())
 
     response = api_client.post(
@@ -115,6 +117,68 @@ def test_booking_rejects_started_event(api_client):
     )
 
     assert response.status_code == 409
+    event.refresh_from_db()
+    assert event.seats_available == 10
+
+
+def test_booking_supports_large_ticket_counts_and_stores_price_snapshot(api_client):
+    from rest_framework.exceptions import ValidationError
+
+    from apps.bookings.models import Booking
+    from apps.bookings.services import create_direct_booking
+
+    user = create_user()
+    event = create_event(ticket_price="250.00", seats_available=40000)
+
+    with pytest.raises(ValidationError):
+        create_direct_booking(user=user, event_id=event.id, tickets=0)
+
+    api_client.force_authenticate(user=user)
+    response = api_client.post(
+        BOOK_URL_TEMPLATE.format(event_id=event.id),
+        {"tickets": 35000},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    booking = Booking.objects.get(pk=response.json()["id"])
+    assert booking.user_id == user.id
+    assert booking.event_id == event.id
+    assert booking.tickets == 35000
+    assert str(booking.total_price) == "8750000.00"
+    assert booking.booked_at is not None
+    assert booking.status == "CONFIRMED"
+
+    event.refresh_from_db()
+    assert event.seats_available == 5000
+
+    event.ticket_price = "999.00"
+    event.save(update_fields=["ticket_price"])
+    booking.refresh_from_db()
+    assert str(booking.total_price) == "8750000.00"
+
+
+def test_admin_cannot_cancel_another_users_booking(api_client):
+    owner = create_user("owner-admin-check")
+    admin = create_admin()
+    event = create_event(seats_available=10)
+    api_client.force_authenticate(user=owner)
+    created = api_client.post(
+        BOOK_URL_TEMPLATE.format(event_id=event.id),
+        {"tickets": 2},
+        format="json",
+    )
+
+    api_client.force_authenticate(user=admin)
+    response = api_client.post(
+        CANCEL_URL_TEMPLATE.format(booking_id=created.json()["id"]),
+        {},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    event.refresh_from_db()
+    assert event.seats_available == 8
 
 
 def test_my_bookings_is_user_scoped(api_client):
@@ -258,3 +322,51 @@ def test_add_seats_rejects_invalid_quantity(api_client, seats):
     )
 
     assert response.status_code == 400
+    event.refresh_from_db()
+    assert event.seats_available == 10
+
+
+def test_add_seats_requires_authentication(api_client):
+    event = create_event()
+
+    response = api_client.post(
+        ADD_SEATS_URL_TEMPLATE.format(event_id=event.id),
+        {"seats": 10},
+        format="json",
+    )
+
+    assert response.status_code == 401
+
+
+def test_add_seats_returns_404_for_unknown_event(api_client):
+    api_client.force_authenticate(user=create_admin())
+
+    response = api_client.post(
+        ADD_SEATS_URL_TEMPLATE.format(event_id=999999),
+        {"seats": 10},
+        format="json",
+    )
+
+    assert response.status_code == 404
+
+
+def test_add_seats_rejects_overflow_without_changing_seats(api_client):
+    from rest_framework.exceptions import ValidationError
+
+    from apps.bookings.services import add_event_seats
+
+    event = create_event(seats_available=2_147_483_640)
+    api_client.force_authenticate(user=create_admin())
+
+    response = api_client.post(
+        ADD_SEATS_URL_TEMPLATE.format(event_id=event.id),
+        {"seats": 20},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    event.refresh_from_db()
+    assert event.seats_available == 2_147_483_640
+
+    with pytest.raises(ValidationError):
+        add_event_seats(event_id=event.id, seats=0)

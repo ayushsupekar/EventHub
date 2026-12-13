@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CalendarDays, MapPin, Ticket } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import api from '../services/api'
 import NavbarTwoLevel from '../components/layout/NavbarTwoLevel'
 import EventCard from '../components/events/EventCard'
@@ -8,15 +9,24 @@ import BookingModal from '../components/layout/BookingModal'
 import Footer from '../components/layout/Footer'
 
 const CATEGORY_FALLBACKS = {
-  movie: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1400&q=80',
-  concert: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1400&q=80',
-  comedy: 'https://images.unsplash.com/photo-1527224538127-2104bb71c51b?w=1400&q=80',
-  sports: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=1400&q=80',
-  conference: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1400&q=80',
-  workshop: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=1400&q=80',
-  theatre: 'https://images.unsplash.com/photo-1503095396549-807759245b35?w=1400&q=80',
-  festival: 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=1400&q=80',
-  other: 'https://images.unsplash.com/photo-1556761175-4b46a572b786?w=1400&q=80',
+  movie:
+    'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1400&q=80',
+  concert:
+    'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1400&q=80',
+  comedy:
+    'https://images.unsplash.com/photo-1527224538127-2104bb71c51b?w=1400&q=80',
+  sports:
+    'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=1400&q=80',
+  conference:
+    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1400&q=80',
+  workshop:
+    'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=1400&q=80',
+  theatre:
+    'https://images.unsplash.com/photo-1503095396549-807759245b35?w=1400&q=80',
+  festival:
+    'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=1400&q=80',
+  other:
+    'https://images.unsplash.com/photo-1556761175-4b46a572b786?w=1400&q=80',
 }
 
 export default function EventDetailsPage() {
@@ -25,7 +35,14 @@ export default function EventDetailsPage() {
   const [event, setEvent] = useState(null)
   const [related, setRelated] = useState([])
   const [modal, setModal] = useState(false)
+  const [paymentEnabled, setPaymentEnabled] = useState(false)
   useEffect(() => {
+    api
+      .get('/config/payment-mode')
+      .then((response) =>
+        setPaymentEnabled(Boolean(response.data.payment_enabled)),
+      )
+      .catch(() => {})
     api
       .get(`/events/${id}`)
       .then((response) => setEvent(response.data))
@@ -49,8 +66,20 @@ export default function EventDetailsPage() {
   }, [event])
 
   const confirmBooking = async (tickets) => {
-    setModal(false)
-    navigate('/checkout', { state: { event, tickets } })
+    if (paymentEnabled) {
+      setModal(false)
+      navigate('/checkout', { state: { event, tickets } })
+      return
+    }
+    try {
+      await api.post(`/events/${event.id}/book`, { tickets })
+      setModal(false)
+      toast.success('Booking confirmed')
+      navigate('/bookings')
+    } catch (error) {
+      toast.error(error.response?.data?.error?.message || 'Booking failed')
+      setModal(false)
+    }
   }
 
   if (!event)
@@ -73,7 +102,9 @@ export default function EventDetailsPage() {
           className={`event-hero-banner category-${event.category}`}
           style={{
             backgroundImage: `linear-gradient(90deg, rgba(20,20,20,.92), rgba(20,20,20,.25)), url(${
-              event.banner_url || CATEGORY_FALLBACKS[event.category] || CATEGORY_FALLBACKS.other
+              event.banner_url ||
+              CATEGORY_FALLBACKS[event.category] ||
+              CATEGORY_FALLBACKS.other
             })`,
           }}
         >
@@ -92,16 +123,20 @@ export default function EventDetailsPage() {
         </section>
         <section className="event-details-layout">
           <div className="event-details-main">
-            <div
-              className={`event-details-poster category-${event.category}`}
-            >
+            <div className={`event-details-poster category-${event.category}`}>
               <img
-                src={event.poster_url || CATEGORY_FALLBACKS[event.category] || CATEGORY_FALLBACKS.other}
+                src={
+                  event.poster_url ||
+                  CATEGORY_FALLBACKS[event.category] ||
+                  CATEGORY_FALLBACKS.other
+                }
                 alt={event.name}
                 loading="lazy"
                 referrerPolicy="no-referrer"
                 onError={(e) => {
-                  e.currentTarget.src = CATEGORY_FALLBACKS[event.category] || CATEGORY_FALLBACKS.other
+                  e.currentTarget.src =
+                    CATEGORY_FALLBACKS[event.category] ||
+                    CATEGORY_FALLBACKS.other
                 }}
               />
             </div>

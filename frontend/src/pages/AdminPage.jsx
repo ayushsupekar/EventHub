@@ -39,13 +39,19 @@ export default function AdminPage() {
     }
   }
 
+  const loadStats = async () => {
+    try {
+      const response = await api.get('/admin/dashboard')
+      setStats(response.data)
+    } catch {
+      setStats(null)
+    }
+  }
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
       loadEvents()
-      api
-        .get('/admin/dashboard')
-        .then((response) => setStats(response.data))
-        .catch(() => setStats(null))
+      loadStats()
     }, 0)
     return () => window.clearTimeout(timer)
   }, [])
@@ -58,7 +64,7 @@ export default function AdminPage() {
       toast.success(editingId ? 'Event updated' : 'Event created')
       setForm(emptyEvent)
       setEditingId(null)
-      await loadEvents()
+      await Promise.all([loadEvents(), loadStats()])
     } catch (error) {
       toast.error(error.response?.data?.error?.message || 'Event save failed')
     }
@@ -75,7 +81,7 @@ export default function AdminPage() {
       await api.delete(`/events/${deleteTarget.id}`)
       toast.success('Event deleted')
       setDeleteTarget(null)
-      await loadEvents()
+      await Promise.all([loadEvents(), loadStats()])
     } catch (error) {
       toast.error(error.response?.data?.error?.message || 'Delete failed')
     }
@@ -87,7 +93,7 @@ export default function AdminPage() {
       await api.post(`/events/${addSeatsEvent.id}/add-seats`, { seats })
       toast.success('Seats added')
       setAddSeatsEvent(null)
-      await loadEvents()
+      await Promise.all([loadEvents(), loadStats()])
     } catch (error) {
       toast.error(error.response?.data?.error?.message || 'Unable to add seats')
     }

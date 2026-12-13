@@ -15,9 +15,9 @@ class Booking(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="bookings"
     )
     event = models.ForeignKey(Event, on_delete=models.PROTECT, related_name="bookings")
-    tickets = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
+    tickets = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     total_price = models.DecimalField(
-        max_digits=10,
+        max_digits=12,
         decimal_places=2,
         validators=[MinValueValidator(0)],
     )

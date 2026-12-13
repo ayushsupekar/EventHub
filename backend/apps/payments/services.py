@@ -3,10 +3,12 @@ import json
 from decimal import Decimal
 
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 
 from apps.bookings.exceptions import EventUnavailableError, InsufficientSeatsError
 from apps.bookings.models import Booking, BookingStatus
+from apps.bookings.services import validate_ticket_quantity
 from apps.events.models import Event
 
 from .exceptions import IdempotencyConflictError
@@ -29,6 +31,7 @@ def build_request_fingerprint(*, event_id, tickets, payment_method, simulation_r
 def checkout(
     *, user, idempotency_key, event_id, tickets, payment_method, simulation_result
 ):
+    validate_ticket_quantity(tickets)
     fingerprint = build_request_fingerprint(
         event_id=event_id,
         tickets=tickets,
@@ -99,6 +102,6 @@ def checkout(
         payment_status=PaymentStatus.SUCCESS,
     )
     Event.objects.filter(pk=event.pk).update(
-        seats_available=event.seats_available - tickets
+        seats_available=F("seats_available") - tickets
     )
     return payment, False
