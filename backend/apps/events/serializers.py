@@ -3,7 +3,33 @@ from decimal import Decimal, InvalidOperation
 from django.utils import timezone
 from rest_framework import serializers
 
-from .models import Event, EventCategory
+from .models import Artist, Event, EventCategory
+
+
+class ArtistListSerializer(serializers.ModelSerializer):
+    show_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Artist
+        fields = ("id", "slug", "name", "profile_image", "profession", "languages", "category", "show_count")
+
+    def get_show_count(self, obj):
+        from django.utils import timezone as tz
+        return obj.events.filter(date_time__gt=tz.now()).count()
+
+
+class ArtistDetailSerializer(serializers.ModelSerializer):
+    upcoming_shows = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Artist
+        fields = ("id", "slug", "name", "profile_image", "banner_image", "biography",
+                  "profession", "languages", "category", "upcoming_shows")
+
+    def get_upcoming_shows(self, obj):
+        from django.utils import timezone as tz
+        events = obj.events.filter(date_time__gt=tz.now()).order_by("date_time")
+        return EventSerializer(events, many=True).data
 
 
 class EventSerializer(serializers.ModelSerializer):
@@ -20,6 +46,11 @@ class EventSerializer(serializers.ModelSerializer):
             "event_code",
             "name",
             "venue",
+            "city",
+            "state",
+            "description",
+            "poster_url",
+            "banner_url",
             "category",
             "date_time",
             "ticket_price",
@@ -34,6 +65,10 @@ class EventSerializer(serializers.ModelSerializer):
         if not code:
             raise serializers.ValidationError("Event code is required.")
         return code
+
+    def validate_city(self, value):
+        normalized = value.strip()
+        return normalized.title() if normalized else ""
 
     def validate_category(self, value):
         if value not in EventCategory.values:

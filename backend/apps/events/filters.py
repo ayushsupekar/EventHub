@@ -9,6 +9,7 @@ from .models import EventCategory
 def parse_event_filters(params):
     name = params.get("name", "").strip()
     venue = params.get("venue", "").strip()
+    city = params.get("city", "").strip()
     category = params.get("category", "").strip().lower()
 
     if category and category not in EventCategory.values:
@@ -25,6 +26,9 @@ def parse_event_filters(params):
 
     minimum = parse_decimal(params.get("min_price"), "min_price")
     maximum = parse_decimal(params.get("max_price"), "max_price")
+    sort = params.get("sort", "upcoming").strip().lower()
+    if sort not in {"upcoming", "price_asc", "price_desc", "recent"}:
+        raise ValidationError("Invalid sort value.")
     if minimum is not None and minimum < 0:
         raise ValidationError("min_price cannot be negative.")
     if maximum is not None and maximum < 0:
@@ -35,11 +39,13 @@ def parse_event_filters(params):
     return {
         "name": name,
         "venue": venue,
+        "city": city,
         "category": category,
         "start_date": start_date,
         "end_date": end_date,
         "minimum": minimum,
         "maximum": maximum,
+        "sort": sort,
     }
 
 

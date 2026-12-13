@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import api from '../services/api'
-import Navbar from '../components/layout/Navbar'
+import NavbarTwoLevel from '../components/layout/NavbarTwoLevel'
+import Footer from '../components/layout/Footer'
 
 export default function PaymentHistoryPage() {
   const [payments, setPayments] = useState([])
@@ -25,7 +26,7 @@ export default function PaymentHistoryPage() {
 
   return (
     <>
-      <Navbar />
+      <NavbarTwoLevel />
       <main className="page-content">
         <h1>Payment History</h1>
         {loading ? (
@@ -63,6 +64,7 @@ export default function PaymentHistoryPage() {
           </div>
         )}
       </main>
+      <Footer />
     </>
   )
 }

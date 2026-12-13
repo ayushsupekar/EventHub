@@ -19,8 +19,7 @@ connection = psycopg.connect(
 cursor = connection.cursor()
 
 cursor.execute(
-    "select tablename from pg_tables "
-    "where schemaname=%s order by tablename",
+    "select tablename from pg_tables where schemaname=%s order by tablename",
     ("public",),
 )
 tables = [row[0] for row in cursor.fetchall()]

@@ -7,7 +7,14 @@ from rest_framework_simplejwt.tokens import RefreshToken
 User = get_user_model()
 
 
-def register_user(*, username: str, email: str, password: str) -> Any:
+def register_user(
+    *,
+    username: str,
+    email: str,
+    password: str,
+    first_name: str = "",
+    last_name: str = "",
+) -> Any:
     if User.objects.filter(username__iexact=username).exists():
         raise ValidationError({"username": "A user with this username already exists."})
     if User.objects.filter(email__iexact=email).exists():
@@ -17,6 +24,8 @@ def register_user(*, username: str, email: str, password: str) -> Any:
         username=username,
         email=email,
         password=password,
+        first_name=first_name,
+        last_name=last_name,
         is_staff=False,
     )
 

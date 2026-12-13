@@ -37,13 +37,21 @@ export default function LoginPage() {
       <section className="auth-form-panel">
         <form className="auth-form" onSubmit={submit}>
           <p className="eyebrow">Welcome back</p>
-          <h1>Sign in</h1>
+          <h1>Welcome back</h1>
+          <p className="auth-support">
+            Sign in to discover your next experience.
+          </p>
           <label>
             Username
             <input
               value={credentials.username}
               onChange={(event) =>
-                setCredentials({ ...credentials, username: event.target.value })
+                setCredentials({
+                  ...credentials,
+                  username: event.target.value
+                    .toLowerCase()
+                    .replace(/[^a-z0-9_]/g, ''),
+                })
               }
               required
             />

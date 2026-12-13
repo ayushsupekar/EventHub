@@ -42,10 +42,10 @@ def create_user():
     )
 
 
-def test_event_endpoints_require_authentication(api_client):
+def test_anonymous_event_creation_requires_admin(api_client):
     response = api_client.post(EVENTS_URL, event_payload(), format="json")
 
-    assert response.status_code == 401
+    assert response.status_code == 403
 
 
 def test_regular_user_cannot_create_event(api_client):
@@ -123,10 +123,10 @@ def test_upcoming_listing_excludes_started_events(api_client):
     assert response.json()["results"][0]["event_code"] == "EVT-FUTURE"
 
 
-def test_event_detail_requires_authentication(api_client):
+def test_event_detail_is_public_but_returns_404_for_unknown_event(api_client):
     response = api_client.get(f"{EVENTS_URL}/999")
 
-    assert response.status_code == 401
+    assert response.status_code == 404
 
 
 def test_admin_can_update_event_and_existing_code_is_allowed(api_client):

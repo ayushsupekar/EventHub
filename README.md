@@ -6,7 +6,7 @@ EventHub is a full-stack event ticket booking platform built with Django REST Fr
 
 This repository currently contains the fresh project scaffold, environment templates, database configuration, test tooling, linting, formatting, and the Scarlet & Black frontend foundation.
 
-Authentication is implemented. Event management, booking, and payment functionality are intentionally not implemented yet.
+Authentication, event management, booking, cancellation and mock payment functionality are implemented.
 
 ## Prerequisites
 
@@ -117,8 +117,24 @@ PostgreSQL 19 is verified on `localhost:5432`. Django applies migrations to `eve
 - AI tool used: GitHub Copilot.
 - Assistance included project scaffolding, implementation planning, Django and React code generation, test-first test creation, debugging, lint refactoring, documentation and Git commit preparation.
 - Generated code was reviewed through focused test suites, Django checks, Ruff, ESLint, Prettier and Vite builds.
-- A live PostgreSQL server was unavailable, so PostgreSQL-dependent concurrency could not be executed; this limitation is documented rather than represented as passing.
+- Live PostgreSQL was subsequently installed and verified. Real separate-connection concurrency tests for booking, cancellation and mock checkout now pass.
 - The complete exported AI chat history was not available through the local tools. The developer must review and complete this section and add permitted complete chat exports under `prompts/`.
+
+## Sample Events and Administrator
+
+Create relative-date demo events:
+
+```powershell
+& .\.venv\Scripts\python.exe backend\manage.py seed_events
+```
+
+Create an administrator locally (no credentials are committed):
+
+```powershell
+& .\.venv\Scripts\python.exe backend\manage.py createsuperuser
+```
+
+The command reuses event codes, so rerunning it is safe.
 
 ## Known Limitations
 

@@ -40,6 +40,20 @@ class AddSeatsSerializer(serializers.Serializer):
 class BookingSerializer(serializers.ModelSerializer):
     event_id = serializers.IntegerField(source="event.id", read_only=True)
     event_name = serializers.CharField(source="event.name", read_only=True)
+    event_category = serializers.CharField(source="event.category", read_only=True)
+    event_venue = serializers.CharField(source="event.venue", read_only=True)
+    event_city = serializers.CharField(source="event.city", read_only=True)
+    event_date_time = serializers.DateTimeField(
+        source="event.date_time", read_only=True
+    )
+    event_poster_url = serializers.URLField(source="event.poster_url", read_only=True)
+    payment_status = serializers.SerializerMethodField()
+
+    def get_payment_status(self, obj):
+        try:
+            return obj.payment.payment_status
+        except Exception:
+            return None
 
     class Meta:
         model = Booking
@@ -47,6 +61,12 @@ class BookingSerializer(serializers.ModelSerializer):
             "id",
             "event_id",
             "event_name",
+            "event_category",
+            "event_venue",
+            "event_city",
+            "event_date_time",
+            "event_poster_url",
+            "payment_status",
             "tickets",
             "total_price",
             "booked_at",

@@ -7,7 +7,7 @@ describe('EventHub application', () => {
     render(<App />)
 
     expect(
-      await screen.findByRole('heading', { name: 'Sign in' }),
+      await screen.findByRole('heading', { name: 'Your city. Your events.' }),
     ).toBeInTheDocument()
   })
 })

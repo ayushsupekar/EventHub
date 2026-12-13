@@ -26,7 +26,11 @@ from apps.bookings.views import (
     MyBookingsView,
 )
 from apps.events.views import (
+    AdminDashboardView,
     AdminEventListView,
+    ArtistDetailView,
+    ArtistListView,
+    AvailableCitiesView,
     EventDetailView,
     EventListCreateView,
     EventSearchView,
@@ -39,6 +43,7 @@ urlpatterns = [
     path("api/auth/", include("apps.accounts.urls")),
     path("api/events", EventListCreateView.as_view(), name="event-list-create"),
     path("api/events/search", EventSearchView.as_view(), name="event-search"),
+    path("api/events/cities", AvailableCitiesView.as_view(), name="event-cities"),
     path("api/events/<int:event_id>", EventDetailView.as_view(), name="event-detail"),
     path(
         "api/events/<int:event_id>/book", EventBookingView.as_view(), name="event-book"
@@ -54,6 +59,9 @@ urlpatterns = [
         CancelBookingView.as_view(),
         name="booking-cancel",
     ),
+    path("api/artists", ArtistListView.as_view(), name="artist-list"),
+    path("api/artists/<slug:slug>", ArtistDetailView.as_view(), name="artist-detail"),
+    path("api/admin/dashboard", AdminDashboardView.as_view(), name="admin-dashboard"),
     path("api/admin/events", AdminEventListView.as_view(), name="admin-event-list"),
     path("api/payments/", include(payment_urlpatterns)),
     path("api/config/", include(config_urlpatterns)),

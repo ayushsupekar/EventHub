@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import api from '../services/api'
-import Navbar from '../components/layout/Navbar'
+import NavbarTwoLevel from '../components/layout/NavbarTwoLevel'
+import AddSeatsModal from '../components/layout/AddSeatsModal'
+import ConfirmDialog from '../components/layout/ConfirmDialog'
 
 const emptyEvent = {
   event_code: '',
@@ -11,12 +13,20 @@ const emptyEvent = {
   date_time: '',
   ticket_price: '',
   seats_available: 0,
+  city: '',
+  state: '',
+  description: '',
+  poster_url: '',
+  banner_url: '',
 }
 
 export default function AdminPage() {
   const [events, setEvents] = useState([])
   const [form, setForm] = useState(emptyEvent)
   const [editingId, setEditingId] = useState(null)
+  const [addSeatsEvent, setAddSeatsEvent] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [stats, setStats] = useState(null)
 
   const loadEvents = async () => {
     try {
@@ -30,7 +40,13 @@ export default function AdminPage() {
   }
 
   useEffect(() => {
-    const timer = window.setTimeout(() => loadEvents(), 0)
+    const timer = window.setTimeout(() => {
+      loadEvents()
+      api
+        .get('/admin/dashboard')
+        .then((response) => setStats(response.data))
+        .catch(() => setStats(null))
+    }, 0)
     return () => window.clearTimeout(timer)
   }, [])
 
@@ -53,24 +69,24 @@ export default function AdminPage() {
     setForm({ ...event, date_time: event.date_time.slice(0, 16) })
   }
 
-  const deleteEvent = async (event) => {
-    if (!window.confirm(`Delete ${event.name}?`)) return
+  const deleteEvent = async () => {
+    if (!deleteTarget) return
     try {
-      await api.delete(`/events/${event.id}`)
+      await api.delete(`/events/${deleteTarget.id}`)
       toast.success('Event deleted')
+      setDeleteTarget(null)
       await loadEvents()
     } catch (error) {
       toast.error(error.response?.data?.error?.message || 'Delete failed')
     }
   }
 
-  const addSeats = async (event) => {
-    const value = window.prompt('Number of seats to add', '50')
-    const seats = Number(value)
-    if (!Number.isInteger(seats) || seats < 1) return
+  const addSeats = async (seats) => {
+    if (!addSeatsEvent) return
     try {
-      await api.post(`/events/${event.id}/add-seats`, { seats })
+      await api.post(`/events/${addSeatsEvent.id}/add-seats`, { seats })
       toast.success('Seats added')
+      setAddSeatsEvent(null)
       await loadEvents()
     } catch (error) {
       toast.error(error.response?.data?.error?.message || 'Unable to add seats')
@@ -82,7 +98,7 @@ export default function AdminPage() {
 
   return (
     <>
-      <Navbar />
+      <NavbarTwoLevel />
       <main className="admin-layout">
         <aside className="admin-sidebar">
           <strong>EventHub Admin</strong>
@@ -90,6 +106,38 @@ export default function AdminPage() {
         </aside>
         <section className="admin-content">
           <h1>Event Management</h1>
+          {stats && (
+            <div className="admin-stat-grid">
+              <article>
+                <strong>{stats.total_events}</strong>
+                <span>Total events</span>
+              </article>
+              <article>
+                <strong>{stats.upcoming_events}</strong>
+                <span>Upcoming events</span>
+              </article>
+              <article>
+                <strong>{stats.total_bookings}</strong>
+                <span>Total bookings</span>
+              </article>
+              <article>
+                <strong>{stats.confirmed_bookings}</strong>
+                <span>Confirmed</span>
+              </article>
+              <article>
+                <strong>{stats.cancelled_bookings}</strong>
+                <span>Cancelled</span>
+              </article>
+              <article>
+                <strong>{stats.available_seats}</strong>
+                <span>Available seats</span>
+              </article>
+              <article>
+                <strong>₹{stats.simulated_revenue}</strong>
+                <span>Simulated revenue</span>
+              </article>
+            </div>
+          )}
           <form className="event-form" onSubmit={submit}>
             <input
               placeholder="Event code"
@@ -108,6 +156,31 @@ export default function AdminPage() {
               value={form.venue}
               onChange={update('venue')}
               required
+            />
+            <input
+              placeholder="City"
+              value={form.city}
+              onChange={update('city')}
+            />
+            <input
+              placeholder="State"
+              value={form.state}
+              onChange={update('state')}
+            />
+            <textarea
+              placeholder="Event description"
+              value={form.description}
+              onChange={update('description')}
+            />
+            <input
+              placeholder="Poster URL"
+              value={form.poster_url}
+              onChange={update('poster_url')}
+            />
+            <input
+              placeholder="Banner URL"
+              value={form.banner_url}
+              onChange={update('banner_url')}
             />
             <select value={form.category} onChange={update('category')}>
               <option value="concert">Concert</option>
@@ -152,6 +225,7 @@ export default function AdminPage() {
                   <th>Code</th>
                   <th>Name</th>
                   <th>Category</th>
+                  <th>City</th>
                   <th>Venue</th>
                   <th>Date</th>
                   <th>Price</th>
@@ -165,6 +239,7 @@ export default function AdminPage() {
                     <td>{event.event_code}</td>
                     <td>{event.name}</td>
                     <td>{event.category}</td>
+                    <td>{event.city || '-'}</td>
                     <td>{event.venue}</td>
                     <td>{new Date(event.date_time).toLocaleString()}</td>
                     <td>₹{event.ticket_price}</td>
@@ -173,13 +248,16 @@ export default function AdminPage() {
                       <button type="button" onClick={() => editEvent(event)}>
                         Edit
                       </button>
-                      <button type="button" onClick={() => addSeats(event)}>
+                      <button
+                        type="button"
+                        onClick={() => setAddSeatsEvent(event)}
+                      >
                         Add Seats
                       </button>
                       <button
                         className="text-danger"
                         type="button"
-                        onClick={() => deleteEvent(event)}
+                        onClick={() => setDeleteTarget(event)}
                       >
                         Delete
                       </button>
@@ -191,6 +269,20 @@ export default function AdminPage() {
           </div>
         </section>
       </main>
+      <AddSeatsModal
+        event={addSeatsEvent}
+        onClose={() => setAddSeatsEvent(null)}
+        onSubmit={addSeats}
+      />
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete event"
+        message={deleteTarget ? `Delete ${deleteTarget.name}?` : ''}
+        confirmLabel="Delete Event"
+        danger
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={deleteEvent}
+      />
     </>
   )
 }

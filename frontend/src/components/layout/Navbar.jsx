@@ -13,15 +13,18 @@ export default function Navbar() {
       {user && (
         <div className="nav-links">
           <NavLink to="/">
-            <CalendarDays size={18} /> Explore
+            <CalendarDays size={17} />
+            Explore
           </NavLink>
           <NavLink to="/bookings">
-            <Ticket size={18} /> My Bookings
+            <Ticket size={17} />
+            My Bookings
           </NavLink>
           <NavLink to="/payments">Payment History</NavLink>
           {user.is_staff && <NavLink to="/admin">Admin</NavLink>}
           <button className="nav-user" type="button" onClick={logout}>
-            <LogOut size={18} /> Logout
+            <LogOut size={17} />
+            Logout
           </button>
         </div>
       )}
